@@ -1,0 +1,20 @@
+{
+  "suffix": "_final",
+  "model_a": "gradient_boosting",
+  "params_a": {
+    "model__learning_rate": "0.03",
+    "model__max_depth": "3",
+    "model__n_estimators": "50"
+  },
+  "rule_a": "ev",
+  "threshold_a": -0.05291943924198325,
+  "model_b": "gradient_boosting_reg",
+  "params_b": {
+    "model__learning_rate": "0.03",
+    "model__max_depth": "3",
+    "model__n_estimators": "100"
+  },
+  "threshold_b": -1.055775245107046,
+  "rule_rr": "planned_rr",
+  "threshold_rr": 2.152395689749669
+}

@@ -1,0 +1,415 @@
+ticker,name,sector,date_added,cap_bucket
+MMM,3M,Industrials,1957-03-04,large
+AOS,A. O. Smith,Industrials,2017-07-26,large
+ABT,Abbott Laboratories,Health Care,1957-03-04,large
+ABBV,AbbVie,Health Care,2012-12-31,large
+ACN,Accenture,Information Technology,2011-07-06,large
+ADBE,Adobe Inc.,Information Technology,1997-05-05,large
+AMD,Advanced Micro Devices,Information Technology,2017-03-20,large
+AES,AES Corporation,Utilities,1998-10-02,large
+AFL,Aflac,Financials,1999-05-28,large
+A,Agilent Technologies,Health Care,2000-06-05,large
+APD,Air Products,Materials,1985-04-30,large
+AKAM,Akamai Technologies,Information Technology,2007-07-12,large
+ALB,Albemarle Corporation,Materials,2016-07-01,large
+ARE,Alexandria Real Estate Equities,Real Estate,2017-03-20,large
+ALGN,Align Technology,Health Care,2017-06-19,large
+ALLE,Allegion,Industrials,2013-12-02,large
+LNT,Alliant Energy,Utilities,2016-07-01,large
+ALL,Allstate,Financials,1995-07-13,large
+GOOGL,Alphabet Inc. (Class A),Communication Services,2006-04-03,large
+GOOG,Alphabet Inc. (Class C),Communication Services,2014-04-03,large
+MO,Altria,Consumer Staples,1957-03-04,large
+AMZN,Amazon,Consumer Discretionary,2005-11-18,large
+AMCR,Amcor,Materials,2019-06-07,large
+AEE,Ameren,Utilities,1991-09-19,large
+AEP,American Electric Power,Utilities,1957-03-04,large
+AXP,American Express,Financials,1976-06-30,large
+AIG,American International Group,Financials,1980-03-31,large
+AMT,American Tower,Real Estate,2007-11-19,large
+AWK,American Water Works,Utilities,2016-03-04,large
+AMP,Ameriprise Financial,Financials,2005-10-03,large
+AME,Ametek,Industrials,2013-09-23,large
+AMGN,Amgen,Health Care,1992-01-02,large
+APH,Amphenol,Information Technology,2008-09-30,large
+ADI,Analog Devices,Information Technology,1999-10-12,large
+AON,Aon plc,Financials,1996-04-23,large
+APA,APA Corporation,Energy,1997-07-28,large
+AAPL,Apple Inc.,Information Technology,1982-11-30,large
+AMAT,Applied Materials,Information Technology,1995-03-16,large
+APTV,Aptiv,Consumer Discretionary,2012-12-24,large
+ADM,Archer Daniels Midland,Consumer Staples,1957-03-04,large
+ANET,Arista Networks,Information Technology,2018-08-28,large
+AJG,Arthur J. Gallagher & Co.,Financials,2016-05-31,large
+AIZ,Assurant,Financials,2007-04-10,large
+T,AT&T,Communication Services,1983-11-30,large
+ATO,Atmos Energy,Utilities,2019-02-15,large
+ADSK,Autodesk,Information Technology,1989-12-01,large
+ADP,Automatic Data Processing,Industrials,1981-03-31,large
+AZO,AutoZone,Consumer Discretionary,1997-01-02,large
+AVY,Avery Dennison,Materials,1987-12-31,large
+BKR,Baker Hughes,Energy,2017-07-07,large
+BALL,Ball Corporation,Materials,1984-10-31,large
+BAC,Bank of America,Financials,1976-06-30,large
+BAX,Baxter International,Health Care,1972-09-30,large
+BDX,Becton Dickinson,Health Care,1972-09-30,large
+BRK-B,Berkshire Hathaway,Financials,2010-02-16,large
+BBY,Best Buy,Consumer Discretionary,1999-06-29,large
+BIIB,Biogen,Health Care,2003-11-13,large
+BLK,BlackRock,Financials,2011-04-04,large
+BNY,BNY Mellon,Financials,1995-03-31,large
+BA,Boeing,Industrials,1957-03-04,large
+BKNG,Booking Holdings,Consumer Discretionary,2009-11-06,large
+BSX,Boston Scientific,Health Care,1995-02-24,large
+BMY,Bristol Myers Squibb,Health Care,1957-03-04,large
+AVGO,Broadcom,Information Technology,2014-05-08,large
+BR,Broadridge Financial Solutions,Industrials,2018-06-18,large
+BF-B,Brown–Forman,Consumer Staples,1982-10-31,large
+BXP,"BXP, Inc.",Real Estate,2006-04-03,large
+CHRW,C.H. Robinson,Industrials,2007-03-02,large
+CDNS,Cadence Design Systems,Information Technology,2017-09-18,large
+COF,Capital One,Financials,1998-07-01,large
+CAH,Cardinal Health,Health Care,1997-05-27,large
+CCL,Carnival Corporation,Consumer Discretionary,1998-12-22,large
+CARR,Carrier Global,Industrials,2020-04-03,large
+CAT,Caterpillar Inc.,Industrials,1957-03-04,large
+CBOE,Cboe Global Markets,Financials,2017-03-01,large
+CBRE,CBRE Group,Real Estate,2006-11-10,large
+CDW,CDW Corporation,Information Technology,2019-09-23,large
+COR,Cencora,Health Care,2001-08-30,large
+CNC,Centene Corporation,Health Care,2016-03-30,large
+CNP,CenterPoint Energy,Utilities,1985-07-31,large
+CF,CF Industries,Materials,2008-08-27,large
+SCHW,Charles Schwab Corporation,Financials,1997-06-02,large
+CHTR,Charter Communications,Communication Services,2016-09-08,large
+CVX,Chevron Corporation,Energy,1957-03-04,large
+CMG,Chipotle Mexican Grill,Consumer Discretionary,2011-04-28,large
+CB,Chubb Limited,Financials,2010-07-15,large
+CHD,Church & Dwight,Consumer Staples,2015-12-29,large
+CI,Cigna,Health Care,1976-06-30,large
+CINF,Cincinnati Financial,Financials,1997-12-18,large
+CTAS,Cintas,Industrials,2001-03-01,large
+CSCO,Cisco,Information Technology,1993-12-01,large
+C,Citigroup,Financials,1988-05-31,large
+CFG,Citizens Financial Group,Financials,2016-01-29,large
+CLX,Clorox,Consumer Staples,1969-03-31,large
+CME,CME Group,Financials,2006-08-11,large
+CMS,CMS Energy,Utilities,1957-03-04,large
+KO,Coca-Cola Company (The),Consumer Staples,1957-03-04,large
+CTSH,Cognizant,Information Technology,2006-11-17,large
+CL,Colgate-Palmolive,Consumer Staples,1957-03-04,large
+CMCSA,Comcast,Communication Services,2002-11-19,large
+COP,ConocoPhillips,Energy,1957-03-04,large
+ED,Consolidated Edison,Utilities,1957-03-04,large
+STZ,Constellation Brands,Consumer Staples,2005-07-01,large
+COO,Cooper Companies (The),Health Care,2016-09-23,large
+CPRT,Copart,Industrials,2018-07-02,large
+GLW,Corning Inc.,Information Technology,1995-02-27,large
+CPAY,Corpay,Financials,2018-06-20,large
+COST,Costco,Consumer Staples,1993-10-01,large
+CCI,Crown Castle,Real Estate,2012-03-14,large
+CSX,CSX Corporation,Industrials,1957-03-04,large
+CMI,Cummins,Industrials,1965-03-31,large
+CVS,CVS Health,Health Care,1957-03-04,large
+DHR,Danaher Corporation,Health Care,1998-11-18,large
+DRI,Darden Restaurants,Consumer Discretionary,1995-05-31,large
+DVA,DaVita,Health Care,2008-07-31,large
+DE,Deere & Company,Industrials,1957-03-04,large
+DAL,Delta Air Lines,Industrials,2013-09-11,large
+DVN,Devon Energy,Energy,2000-08-30,large
+DXCM,Dexcom,Health Care,2020-05-12,large
+FANG,Diamondback Energy,Energy,2018-12-03,large
+DLR,Digital Realty,Real Estate,2016-05-18,large
+DG,Dollar General,Consumer Staples,2012-12-03,large
+DLTR,Dollar Tree,Consumer Staples,2011-12-19,large
+D,Dominion Energy,Utilities,2016-11-30,large
+DPZ,Domino's,Consumer Discretionary,2020-05-12,large
+DOV,Dover Corporation,Industrials,1985-10-31,large
+DOW,Dow Inc.,Materials,2019-04-01,large
+DHI,D. R. Horton,Consumer Discretionary,2005-06-22,large
+DTE,DTE Energy,Utilities,1957-03-04,large
+DUK,Duke Energy,Utilities,1976-06-30,large
+DD,DuPont,Industrials,2019-06-03,large
+ETN,Eaton Corporation,Industrials,1957-03-04,large
+EBAY,eBay Inc.,Consumer Discretionary,2002-07-22,large
+ECL,Ecolab,Materials,1989-01-31,large
+EIX,Edison International,Utilities,1957-03-04,large
+EW,Edwards Lifesciences,Health Care,2011-04-01,large
+ELV,Elevance Health,Health Care,2002-07-25,large
+EMR,Emerson Electric,Industrials,1965-03-31,large
+ETR,Entergy,Utilities,1957-03-04,large
+EOG,EOG Resources,Energy,2000-11-02,large
+EFX,Equifax,Industrials,1997-06-19,large
+EQIX,Equinix,Real Estate,2015-03-20,large
+ESS,Essex Property Trust,Real Estate,2014-04-02,large
+EL,Estée Lauder Companies (The),Consumer Staples,2006-01-05,large
+EG,Everest Group,Financials,2017-06-19,large
+EVRG,Evergy,Utilities,2018-06-05,large
+ES,Eversource Energy,Utilities,2009-07-24,large
+EXC,Exelon,Utilities,1957-03-04,large
+EXPE,Expedia Group,Consumer Discretionary,2007-10-02,large
+EXPD,Expeditors International,Industrials,2007-10-10,large
+EXR,Extra Space Storage,Real Estate,2016-01-19,large
+XOM,ExxonMobil,Energy,1957-03-04,large
+FFIV,"F5, Inc.",Information Technology,2010-12-20,large
+FAST,Fastenal,Industrials,2008-09-15,large
+FRT,Federal Realty Investment Trust,Real Estate,2016-02-01,large
+FDX,FedEx,Industrials,1980-12-31,large
+FIS,Fidelity National Information Services,Financials,2006-11-10,large
+FITB,Fifth Third Bancorp,Financials,1996-03-29,large
+FE,FirstEnergy,Utilities,1997-11-28,large
+FISV,Fiserv,Financials,2001-04-02,large
+F,Ford Motor Company,Consumer Discretionary,1957-03-04,large
+FTNT,Fortinet,Information Technology,2018-10-11,large
+FTV,Fortive,Industrials,2016-07-01,large
+FOXA,Fox Corporation (Class A),Communication Services,2019-03-19,large
+FOX,Fox Corporation (Class B),Communication Services,2019-03-19,large
+BEN,Franklin Resources,Financials,1998-04-30,large
+FCX,Freeport-McMoRan,Materials,2011-07-01,large
+GRMN,Garmin,Consumer Discretionary,2012-12-12,large
+IT,Gartner,Information Technology,2017-04-05,large
+GE,GE Aerospace,Industrials,1957-03-04,large
+GEN,Gen Digital,Information Technology,2003-03-25,large
+GD,General Dynamics,Industrials,1957-03-04,large
+GIS,General Mills,Consumer Staples,1957-03-04,large
+GM,General Motors,Consumer Discretionary,2013-06-06,large
+GPC,Genuine Parts Company,Consumer Discretionary,1973-12-31,large
+GILD,Gilead Sciences,Health Care,2004-07-01,large
+GPN,Global Payments,Financials,2016-04-25,large
+GL,Globe Life,Financials,1989-04-30,large
+GS,Goldman Sachs,Financials,2002-07-22,large
+HAL,Halliburton,Energy,1957-03-04,large
+HIG,Hartford (The),Financials,1957-03-04,large
+HAS,Hasbro,Consumer Discretionary,1984-09-30,large
+HCA,HCA Healthcare,Health Care,2015-01-27,large
+DOC,Healthpeak Properties,Real Estate,2008-03-31,large
+HSIC,Henry Schein,Health Care,2015-03-17,large
+HSY,Hershey Company (The),Consumer Staples,1957-03-04,large
+HPE,Hewlett Packard Enterprise,Information Technology,2015-11-02,large
+HLT,Hilton Worldwide,Consumer Discretionary,2017-06-19,large
+HD,Home Depot (The),Consumer Discretionary,1988-03-31,large
+HON,Honeywell Technologies,Industrials,1957-03-04,large
+HRL,Hormel Foods,Consumer Staples,2009-03-04,large
+HST,Host Hotels & Resorts,Real Estate,2007-03-20,large
+HWM,Howmet Aerospace,Industrials,2016-10-21,large
+HPQ,HP Inc.,Information Technology,1974-12-31,large
+HUM,Humana,Health Care,2012-12-10,large
+HBAN,Huntington Bancshares,Financials,1997-08-28,large
+HII,Huntington Ingalls Industries,Industrials,2018-01-03,large
+IBM,IBM,Information Technology,1957-03-04,large
+IEX,IDEX Corporation,Industrials,2019-08-09,large
+IDXX,Idexx Laboratories,Health Care,2017-01-05,large
+ITW,Illinois Tool Works,Industrials,1986-02-28,large
+INCY,Incyte,Health Care,2017-02-28,large
+IR,Ingersoll Rand,Industrials,2020-03-03,large
+INTC,Intel,Information Technology,1976-12-31,large
+ICE,Intercontinental Exchange,Financials,2007-09-26,large
+IFF,International Flavors & Fragrances,Materials,1976-03-31,large
+IP,International Paper,Materials,1957-03-04,large
+INTU,Intuit,Information Technology,2000-12-05,large
+ISRG,Intuitive Surgical,Health Care,2008-06-02,large
+IVZ,Invesco,Financials,2008-08-21,large
+IQV,IQVIA,Health Care,2017-08-29,large
+IRM,Iron Mountain,Real Estate,2009-01-06,large
+JBHT,J.B. Hunt,Industrials,2015-07-01,large
+JKHY,Jack Henry & Associates,Financials,2018-11-13,large
+J,Jacobs Solutions,Industrials,2007-10-26,large
+JNJ,Johnson & Johnson,Health Care,1973-06-30,large
+JCI,Johnson Controls,Industrials,2010-08-27,large
+JPM,JPMorgan Chase,Financials,1975-06-30,large
+KEY,KeyCorp,Financials,1994-03-01,large
+KEYS,Keysight Technologies,Information Technology,2018-11-06,large
+KMB,Kimberly-Clark,Consumer Staples,1957-03-04,large
+KIM,Kimco Realty,Real Estate,2006-04-04,large
+KMI,Kinder Morgan,Energy,2012-05-25,large
+KLAC,KLA Corporation,Information Technology,1997-09-30,large
+KHC,Kraft Heinz,Consumer Staples,2015-07-06,large
+KR,Kroger,Consumer Staples,1957-03-04,large
+LHX,L3Harris,Industrials,2008-09-22,large
+LH,Labcorp,Health Care,2004-11-01,large
+LRCX,Lam Research,Information Technology,2012-06-29,large
+LVS,Las Vegas Sands,Consumer Discretionary,2019-10-03,large
+LDOS,Leidos,Industrials,2019-08-09,large
+LEN,Lennar,Consumer Discretionary,2005-10-04,large
+LLY,Lilly (Eli),Health Care,1970-12-31,large
+LIN,Linde plc,Materials,1992-07-01,large
+LYV,Live Nation Entertainment,Communication Services,2019-12-23,large
+LMT,Lockheed Martin,Industrials,1957-03-04,large
+L,Loews Corporation,Financials,1995-05-31,large
+LOW,Lowe's,Consumer Discretionary,1984-02-29,large
+LYB,LyondellBasell,Materials,2012-09-05,large
+MTB,M&T Bank,Financials,2004-02-23,large
+MPC,Marathon Petroleum,Energy,2011-07-01,large
+MAR,Marriott International,Consumer Discretionary,1998-05-29,large
+MRSH,Marsh McLennan,Financials,1987-08-31,large
+MLM,Martin Marietta Materials,Materials,2014-07-02,large
+MAS,Masco,Industrials,1981-06-30,large
+MA,Mastercard,Financials,2008-07-18,large
+MKC,McCormick & Company,Consumer Staples,2003-03-20,large
+MCD,McDonald's,Consumer Discretionary,1970-06-30,large
+MCK,McKesson,Health Care,1999-01-13,large
+MDT,Medtronic,Health Care,1986-10-31,large
+MRK,Merck & Co.,Health Care,1957-03-04,large
+META,Meta Platforms,Communication Services,2013-12-23,large
+MET,MetLife,Financials,2000-12-11,large
+MTD,Mettler Toledo,Health Care,2016-09-06,large
+MGM,MGM Resorts,Consumer Discretionary,2017-07-26,large
+MCHP,Microchip Technology,Information Technology,2007-09-07,large
+MU,Micron Technology,Information Technology,1994-09-27,large
+MSFT,Microsoft,Information Technology,1994-06-01,large
+MAA,Mid-America Apartment Communities,Real Estate,2016-12-02,large
+MDLZ,Mondelez International,Consumer Staples,2012-10-02,large
+MNST,Monster Beverage,Consumer Staples,2012-06-28,large
+MCO,Moody's Corporation,Financials,1998-07-01,large
+MS,Morgan Stanley,Financials,1993-07-29,large
+MOS,Mosaic Company (The),Materials,2011-09-26,large
+MSI,Motorola Solutions,Information Technology,1957-03-04,large
+MSCI,MSCI,Financials,2018-04-04,large
+NDAQ,"Nasdaq, Inc.",Financials,2008-10-22,large
+NTAP,NetApp,Information Technology,1999-06-25,large
+NFLX,Netflix,Communication Services,2010-12-20,large
+NEM,Newmont,Materials,1969-06-30,large
+NWSA,News Corp (Class A),Communication Services,2013-08-01,large
+NWS,News Corp (Class B),Communication Services,2015-09-18,large
+NEE,NextEra Energy,Utilities,1976-06-30,large
+NKE,"Nike, Inc.",Consumer Discretionary,1988-11-30,large
+NI,NiSource,Utilities,2000-11-02,large
+NSC,Norfolk Southern,Industrials,1957-03-04,large
+NTRS,Northern Trust,Financials,1998-01-30,large
+NOC,Northrop Grumman,Industrials,1957-03-04,large
+NCLH,Norwegian Cruise Line Holdings,Consumer Discretionary,2017-10-13,large
+NRG,NRG Energy,Utilities,2010-01-29,large
+NUE,Nucor,Materials,1985-04-30,large
+NVDA,Nvidia,Information Technology,2001-11-30,large
+NVR,"NVR, Inc.",Consumer Discretionary,2019-09-26,large
+ORLY,O'Reilly Automotive,Consumer Discretionary,2009-03-27,large
+OXY,Occidental Petroleum,Energy,1957-03-04,large
+ODFL,Old Dominion,Industrials,2019-12-09,large
+OMC,Omnicom Group,Communication Services,1997-12-31,large
+OKE,Oneok,Energy,2010-03-15,large
+ORCL,Oracle Corporation,Information Technology,1989-08-31,large
+OTIS,Otis Worldwide,Industrials,2020-04-03,large
+PCAR,Paccar,Industrials,1980-12-31,large
+PKG,Packaging Corporation of America,Materials,2017-07-26,large
+PH,Parker Hannifin,Industrials,1985-11-30,large
+PAYX,Paychex,Industrials,1998-10-01,large
+PYPL,PayPal,Financials,2015-07-20,large
+PNR,Pentair,Industrials,2012-10-01,large
+PEP,PepsiCo,Consumer Staples,1957-03-04,large
+PFE,Pfizer,Health Care,1957-03-04,large
+PM,Philip Morris International,Consumer Staples,2008-03-31,large
+PSX,Phillips 66,Energy,2012-05-01,large
+PNW,Pinnacle West Capital,Utilities,1999-10-04,large
+PNC,PNC Financial Services,Financials,1988-04-30,large
+PPG,PPG Industries,Materials,1957-03-04,large
+PPL,PPL Corporation,Utilities,2001-10-01,large
+PFG,Principal Financial Group,Financials,2002-07-22,large
+PG,Procter & Gamble,Consumer Staples,1957-03-04,large
+PGR,Progressive Corporation,Financials,1997-08-04,large
+PLD,Prologis,Real Estate,2003-07-17,large
+PRU,Prudential Financial,Financials,2002-07-22,large
+PEG,Public Service Enterprise Group,Utilities,1957-03-04,large
+PSA,Public Storage,Real Estate,2005-08-19,large
+PHM,PulteGroup,Consumer Discretionary,1984-04-30,large
+QCOM,Qualcomm,Information Technology,1999-07-22,large
+PWR,Quanta Services,Industrials,2009-07-01,large
+DGX,Quest Diagnostics,Health Care,2002-12-12,large
+RL,Ralph Lauren Corporation,Consumer Discretionary,2007-02-02,large
+RJF,Raymond James Financial,Financials,2017-03-20,large
+O,Realty Income,Real Estate,2015-04-07,large
+REG,Regency Centers,Real Estate,2017-03-02,large
+REGN,Regeneron Pharmaceuticals,Health Care,2013-05-01,large
+RF,Regions Financial Corporation,Financials,1998-08-28,large
+RSG,Republic Services,Industrials,2008-12-05,large
+RMD,ResMed,Health Care,2017-07-26,large
+RVTY,Revvity,Health Care,1985-05-31,large
+ROK,Rockwell Automation,Industrials,2000-03-12,large
+ROL,"Rollins, Inc.",Industrials,2018-10-01,large
+ROP,Roper Technologies,Information Technology,2009-12-23,large
+ROST,Ross Stores,Consumer Discretionary,2009-12-21,large
+RCL,Royal Caribbean Group,Consumer Discretionary,2014-12-05,large
+RTX,RTX Corporation,Industrials,1957-03-04,large
+SPGI,S&P Global,Financials,1957-03-04,large
+CRM,Salesforce,Information Technology,2008-09-15,large
+SBAC,SBA Communications,Real Estate,2017-09-01,large
+SLB,Schlumberger,Energy,1957-03-04,large
+STX,Seagate Technology,Information Technology,2012-07-02,large
+SRE,Sempra,Utilities,2017-03-17,large
+NOW,ServiceNow,Information Technology,2019-11-21,large
+SHW,Sherwin-Williams,Materials,1964-06-30,large
+SPG,Simon Property Group,Real Estate,2002-06-26,large
+SKYD,Skydance,Communication Services,1994-09-30,large
+SWKS,Skyworks Solutions,Information Technology,2015-03-12,large
+SJM,J.M. Smucker Company (The),Consumer Staples,2008-11-06,large
+SNA,Snap-on,Industrials,1982-09-30,large
+SO,Southern Company,Utilities,1957-03-04,large
+LUV,Southwest Airlines,Industrials,1994-07-01,large
+SWK,Stanley Black & Decker,Industrials,1982-09-30,large
+SBUX,Starbucks,Consumer Discretionary,2000-06-07,large
+STT,State Street Corporation,Financials,2003-03-14,large
+STE,Steris,Health Care,2019-12-23,large
+SYK,Stryker Corporation,Health Care,2000-12-12,large
+SYF,Synchrony Financial,Financials,2015-11-18,large
+SNPS,Synopsys,Information Technology,2017-03-16,large
+SYY,Sysco,Consumer Staples,1986-12-31,large
+TMUS,T-Mobile US,Communication Services,2019-07-15,large
+TROW,T. Rowe Price,Financials,2019-07-29,large
+TTWO,Take-Two Interactive,Communication Services,2018-03-19,large
+TPR,"Tapestry, Inc.",Consumer Discretionary,2004-09-01,large
+TGT,Target Corporation,Consumer Staples,1976-12-31,large
+TEL,TE Connectivity,Information Technology,2011-10-17,large
+TDY,Teledyne Technologies,Information Technology,2020-06-22,large
+TER,Teradyne,Information Technology,2020-09-21,large
+TSLA,"Tesla, Inc.",Consumer Discretionary,2020-12-21,large
+TXN,Texas Instruments,Information Technology,2001-03-12,large
+TXT,Textron,Industrials,1978-12-31,large
+TMO,Thermo Fisher Scientific,Health Care,2004-08-03,large
+TJX,TJX Companies,Consumer Discretionary,1985-09-30,large
+TSCO,Tractor Supply,Consumer Discretionary,2014-01-24,large
+TT,Trane Technologies,Industrials,2010-11-17,large
+TDG,TransDigm Group,Industrials,2016-06-03,large
+TRV,Travelers Companies (The),Financials,2002-08-21,large
+TFC,Truist Financial,Financials,1997-12-04,large
+TYL,Tyler Technologies,Information Technology,2020-06-22,large
+TSN,Tyson Foods,Consumer Staples,2005-08-10,large
+USB,U.S. Bancorp,Financials,1999-11-01,large
+UDR,"UDR, Inc.",Real Estate,2016-03-07,large
+ULTA,Ulta Beauty,Consumer Discretionary,2016-04-18,large
+UNP,Union Pacific Corporation,Industrials,1957-03-04,large
+UAL,United Airlines Holdings,Industrials,2015-09-03,large
+UPS,United Parcel Service,Industrials,2002-07-22,large
+URI,United Rentals,Industrials,2014-09-20,large
+UNH,UnitedHealth Group,Health Care,1994-07-01,large
+UHS,Universal Health Services,Health Care,2014-09-20,large
+VLO,Valero Energy,Energy,2002-12-20,large
+VTR,Ventas,Real Estate,2009-03-04,large
+VRSN,Verisign,Information Technology,2006-02-01,large
+VRSK,Verisk Analytics,Industrials,2015-10-08,large
+VZ,Verizon,Communication Services,1983-11-30,large
+VRTX,Vertex Pharmaceuticals,Health Care,2013-09-23,large
+VTRS,Viatris,Health Care,2004-04-23,large
+V,Visa Inc.,Financials,2009-12-21,large
+VMRK,Vivmark Residential,Real Estate,2001-12-03,large
+VMC,Vulcan Materials Company,Materials,1999-06-30,large
+WRB,W. R. Berkley Corporation,Financials,2019-12-05,large
+GWW,W. W. Grainger,Industrials,1981-06-30,large
+WAB,Wabtec,Industrials,2019-02-27,large
+WMT,Walmart,Consumer Staples,1982-08-31,large
+DIS,Walt Disney Company (The),Communication Services,1976-06-30,large
+WM,Waste Management,Industrials,1998-08-31,large
+WAT,Waters Corporation,Health Care,2002-01-02,large
+WEC,WEC Energy Group,Utilities,2008-10-31,large
+WFC,Wells Fargo,Financials,1976-06-30,large
+WELL,Welltower,Real Estate,2009-01-30,large
+WST,West Pharmaceutical Services,Health Care,2020-05-22,large
+WDC,Western Digital,Information Technology,2009-07-01,large
+WY,Weyerhaeuser,Real Estate,1979-10-01,large
+WMB,Williams Companies,Energy,1975-03-31,large
+WTW,Willis Towers Watson,Financials,2016-01-05,large
+WYNN,Wynn Resorts,Consumer Discretionary,2008-11-14,large
+XEL,Xcel Energy,Utilities,1957-03-04,large
+XYL,Xylem Inc.,Industrials,2011-11-01,large
+YUM,Yum! Brands,Consumer Discretionary,1997-10-06,large
+ZBRA,Zebra Technologies,Information Technology,2019-12-23,large
+ZBH,Zimmer Biomet,Health Care,2001-08-07,large
+ZTS,Zoetis,Health Care,2013-06-21,large

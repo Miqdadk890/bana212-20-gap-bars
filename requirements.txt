@@ -1,0 +1,12 @@
+yfinance
+pandas
+numpy
+scipy
+pyarrow
+requests
+lxml
+matplotlib
+mplfinance
+scikit-learn
+joblib
+ipykernel
