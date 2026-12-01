@@ -1,0 +1,29 @@
+{
+  "logistic": {
+    "best_params": {
+      "C": 0.001
+    },
+    "cv_auc": 0.6220781198549497,
+    "cv_std": 0.049317515530002826,
+    "val_auc": 0.610277510677788
+  },
+  "random_forest": {
+    "best_params": {
+      "max_depth": 2,
+      "min_samples_leaf": 10
+    },
+    "cv_auc": 0.6302388525920901,
+    "cv_std": 0.053078176664514004,
+    "val_auc": 0.6404436592947069
+  },
+  "gradient_boosting": {
+    "best_params": {
+      "learning_rate": 0.03,
+      "max_depth": 3,
+      "n_estimators": 50
+    },
+    "cv_auc": 0.6336940394432762,
+    "cv_std": 0.04867405756434532,
+    "val_auc": 0.6422996936425233
+  }
+}
