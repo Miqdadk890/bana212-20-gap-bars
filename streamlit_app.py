@@ -157,6 +157,38 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+@st.cache_data(ttl=300, show_spinner=False)
+def load_sp500_quote():
+    try:
+        import yfinance as yf
+
+        hist = yf.Ticker("^GSPC").history(period="5d", interval="1d", auto_adjust=False)
+        if hist.empty or "Close" not in hist:
+            return None
+        closes = hist["Close"].dropna()
+        if closes.empty:
+            return None
+        latest = float(closes.iloc[-1])
+        previous = float(closes.iloc[-2]) if len(closes) > 1 else latest
+        change = latest - previous
+        pct = (change / previous * 100) if previous else 0.0
+        as_of = pd.to_datetime(closes.index[-1]).strftime("%Y-%m-%d")
+        return {"price": latest, "change": change, "pct": pct, "as_of": as_of}
+    except Exception:
+        return None
+
+
+sp500_quote = load_sp500_quote()
+if sp500_quote:
+    s1, s2, s3 = st.columns(3)
+    s1.metric("S&P 500 (^GSPC)", f"{sp500_quote['price']:,.2f}", f"{sp500_quote['change']:+,.2f} ({sp500_quote['pct']:+.2f}%)")
+    s2.metric("Latest price date", sp500_quote["as_of"])
+    s3.metric("Price source", "Yahoo Finance", "refreshes every 5 min")
+    st.caption("Latest available S&P 500 market price for demo context only. The backtest below still uses saved repo outputs.")
+else:
+    st.caption("S&P 500 latest price is unavailable right now. The backtest below still uses saved repo outputs.")
+
 c1, c2, c3, c4 = st.columns(4)
 c1.markdown(metric_card("Test · take every signal", "-0.17R", "612 test trades", "bad"), unsafe_allow_html=True)
 c2.markdown(metric_card("Test · ML filter", "-0.18R", "EV rule, top half", "bad"), unsafe_allow_html=True)
