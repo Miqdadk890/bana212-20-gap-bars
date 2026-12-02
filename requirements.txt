@@ -10,3 +10,5 @@ mplfinance
 scikit-learn
 joblib
 ipykernel
+streamlit
+altair
