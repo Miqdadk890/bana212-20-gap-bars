@@ -117,7 +117,7 @@ st.markdown(
       .takeaway strong {color: #ffffff;}
       .small-note {color: #94a3b8; font-size: 0.9rem;}
       .ticker-tape {overflow: hidden; white-space: nowrap; background: rgba(255,255,255,0.96); border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 0; margin: 14px 0 18px 0; box-shadow: 0 8px 24px rgba(0,0,0,0.22);}
-      .ticker-track {display: inline-block; padding-left: 100%; animation: ticker-scroll 1800s linear infinite;}
+      .ticker-track {display: inline-block; padding-left: 100%; animation: ticker-scroll 90s linear infinite;}
       .ticker-tape:hover .ticker-track {animation-play-state: paused;}
       .ticker-item {display: inline-block; margin: 0 22px; font-size: 1.05rem; color: #111827;}
       .ticker-symbol {font-weight: 800; color: #111827;}
@@ -168,46 +168,35 @@ st.markdown(
 
 @st.cache_data(ttl=900, show_spinner=False)
 def load_market_tape():
-    symbols = []
-    try:
-        import io
-
-        import requests
-
-        url = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-        html = requests.get(url, headers={"User-Agent": "GapBarsDashboard/1.0"}, timeout=20).text
-        tables = pd.read_html(io.StringIO(html), attrs={"id": "constituents"})
-        symbols = tables[0]["Symbol"].astype(str).tolist()
-    except Exception:
-        symbols = []
-
-    if not symbols:
-        universe_path = DATA_DIR / "universe.csv"
-        if universe_path.exists():
-            try:
-                universe = pd.read_csv(universe_path)
-                symbol_col = find_col(universe, ["ticker", "symbol"])
-                if symbol_col:
-                    symbols = universe[symbol_col].dropna().astype(str).tolist()
-            except Exception:
-                symbols = []
-
-    symbols = [str(symbol).strip().replace(".", "-") for symbol in symbols if str(symbol).strip()]
-    symbols = list(dict.fromkeys(symbols))
-    if not symbols:
-        return []
-
+    # Lightweight demo tape: S&P 500 index plus a small set of large S&P 500 stocks.
+    # Fetching all constituents on page load makes the demo slow.
+    symbols = [
+        ("S&P 500", "^GSPC"),
+        ("AAPL", "AAPL"),
+        ("MSFT", "MSFT"),
+        ("NVDA", "NVDA"),
+        ("AMZN", "AMZN"),
+        ("GOOGL", "GOOGL"),
+        ("META", "META"),
+        ("BRK-B", "BRK-B"),
+        ("AVGO", "AVGO"),
+        ("JPM", "JPM"),
+        ("LLY", "LLY"),
+        ("V", "V"),
+        ("XOM", "XOM"),
+    ]
     items = []
     try:
         import yfinance as yf
 
-        data = yf.download(symbols, period="5d", interval="1d", auto_adjust=False, progress=False, threads=True)
+        tickers = [symbol for _, symbol in symbols]
+        data = yf.download(tickers, period="5d", interval="1d", auto_adjust=False, progress=False, threads=True)
         if data.empty:
             return []
         closes = data["Close"] if "Close" in data else data
         if isinstance(closes, pd.Series):
-            closes = closes.to_frame(symbols[0])
-        for symbol in symbols:
+            closes = closes.to_frame(tickers[0])
+        for label, symbol in symbols:
             if symbol not in closes:
                 continue
             series = closes[symbol].dropna()
@@ -217,7 +206,7 @@ def load_market_tape():
             previous = float(series.iloc[-2]) if len(series) > 1 else latest
             change = latest - previous
             pct = (change / previous * 100) if previous else 0.0
-            items.append({"label": symbol, "price": latest, "change": change, "pct": pct})
+            items.append({"label": label, "price": latest, "change": change, "pct": pct})
     except Exception:
         return []
     return items
@@ -236,7 +225,7 @@ if market_tape:
         f'<div class="ticker-tape"><div class="ticker-track">{tape_items}{tape_items}</div></div>',
         unsafe_allow_html=True,
     )
-    st.caption("Latest available S&P 500 constituent prices for demo context only. The backtest below still uses saved repo outputs.")
+    st.caption("Lightweight S&P 500 demo ticker for context only. The backtest below still uses saved repo outputs.")
 else:
     st.caption("Market ticker prices are unavailable right now. The backtest below still uses saved repo outputs.")
 
