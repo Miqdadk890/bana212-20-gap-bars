@@ -116,7 +116,7 @@ st.markdown(
       .takeaway {background: #020617; color: #f9fafb; border: 1px solid #334155; border-radius: 16px; padding: 20px 22px; margin-top: 22px;}
       .takeaway strong {color: #ffffff;}
       .small-note {color: #94a3b8; font-size: 0.9rem;}
-      .ticker-tape {overflow: hidden; white-space: nowrap; background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 0; margin: 14px 0 18px 0; box-shadow: 0 8px 24px rgba(0,0,0,0.22);}
+      .ticker-tape {overflow: hidden; white-space: nowrap; background: #ffffff !important; opacity: 1 !important; filter: none !important; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 0; margin: 14px 0 18px 0; box-shadow: 0 8px 24px rgba(0,0,0,0.22);}
       .ticker-track {display: inline-block; padding-left: 100%; animation: ticker-scroll 90s linear infinite;}
       .ticker-tape:hover .ticker-track {animation-play-state: paused;}
       .ticker-item {display: inline-block; margin: 0 22px; font-size: 1.05rem; color: #111827;}
@@ -131,10 +131,10 @@ st.markdown(
       [data-testid="stCaptionContainer"] {color: #e5e7eb !important; text-shadow: 0 2px 8px rgba(0,0,0,0.9);}
       [data-testid="stDataFrame"] {background: #ffffff !important; border-radius: 12px; color: #111827 !important;}
       [data-testid="stDataFrame"] * {color: #111827 !important;}
-      .white-table {width: 100%; border-collapse: collapse; background: #ffffff; color: #111827; border-radius: 12px; overflow: hidden; font-size: 1rem;}
-      .white-table th, .white-table td {border: 1px solid #d1d5db; padding: 12px 14px; text-align: left; color: #111827;}
-      .white-table th {background: #f3f4f6; font-weight: 800;}
-      .white-table td {background: #ffffff;}
+      .white-table {width: 100%; border-collapse: collapse; background: #ffffff !important; opacity: 1 !important; filter: none !important; color: #111827 !important; border-radius: 12px; overflow: hidden; font-size: 1rem;}
+      .white-table th, .white-table td {border: 1px solid #d1d5db; padding: 12px 14px; text-align: left; color: #111827 !important;}
+      .white-table th {background: #f3f4f6 !important; font-weight: 800;}
+      .white-table td {background: #ffffff !important;}
       [data-testid="stExpander"] {background: #111827; border: 1px solid #334155; border-radius: 12px;}
       [data-testid="stDateInput"] * {color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important;}
       [data-testid="stDateInput"] [data-testid="stWidgetLabel"],
