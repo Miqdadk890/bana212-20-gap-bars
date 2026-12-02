@@ -274,26 +274,25 @@ else:
                 st.dataframe(filtered[show_cols].head(20), use_container_width=True, hide_index=True)
 
         paper_source = work.copy()
-        selected_ticker = locals().get("ticker_filter", "All tickers")
         if ticker_col and selected_ticker != "All tickers":
-            paper_source = paper_source[paper_source[ticker_col].astype(str).str.upper() == selected_ticker]
+            paper_source = paper_source[paper_source[ticker_col].astype(str) == selected_ticker]
         paper_source = paper_source.sort_values(date_col) if date_col else paper_source
         if date_col and paper_source[date_col].notna().any():
             st.subheader("Paper demo")
-            st.caption("Historical paper demo only. Pick a demo date; the app shows saved signals from that date onward as if they were next. It uses the ticker selection only; period/date sidebar filters do not limit it. This is not live market data and not trading advice.")
+            st.caption("Historical paper demo only. Pick a demo date; the app shows the next saved signals after that date. It uses the ticker selection only; period/date sidebar filters do not limit it. This is not live market data and not trading advice.")
             all_min_date = work[date_col].min().date()
             all_max_date = work[date_col].max().date()
             unique_demo_dates = sorted(work[date_col].dt.date.unique())
-            max_demo_date = all_max_date
+            max_demo_date = unique_demo_dates[-2] if len(unique_demo_dates) > 1 else all_max_date
             default_demo_date = pd.Timestamp("2025-07-01").date()
             if default_demo_date < all_min_date or default_demo_date > max_demo_date:
                 default_demo_date = all_min_date
             p1, p2 = st.columns(2)
             demo_date = p1.date_input("Demo date", value=default_demo_date, min_value=all_min_date, max_value=max_demo_date)
             paper_n = p2.slider("Next paper signals", min_value=5, max_value=50, value=20, step=5)
-            paper = paper_source[paper_source[date_col].dt.date >= demo_date].head(paper_n).copy()
+            paper = paper_source[paper_source[date_col].dt.date > demo_date].head(paper_n).copy()
             if paper.empty:
-                st.info("No saved signals for this ticker on or after that demo date. Choose an earlier demo date or All tickers.")
+                st.info("No saved signals for this ticker after that demo date. Choose an earlier demo date or All tickers.")
             else:
                 paper["paper_trade"] = range(1, len(paper) + 1)
                 paper["paper_cum_R"] = paper[r_col].cumsum()
