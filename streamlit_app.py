@@ -117,7 +117,8 @@ st.markdown(
       .takeaway strong {color: #ffffff;}
       .small-note {color: #94a3b8; font-size: 0.9rem;}
       .ticker-tape {overflow: hidden; white-space: nowrap; background: rgba(255,255,255,0.96); border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 0; margin: 14px 0 18px 0; box-shadow: 0 8px 24px rgba(0,0,0,0.22);}
-      .ticker-track {display: inline-block; padding-left: 100%; animation: ticker-scroll 240s linear infinite;}
+      .ticker-track {display: inline-block; padding-left: 100%; animation: ticker-scroll 1800s linear infinite;}
+      .ticker-tape:hover .ticker-track {animation-play-state: paused;}
       .ticker-item {display: inline-block; margin: 0 22px; font-size: 1.05rem; color: #111827;}
       .ticker-symbol {font-weight: 800; color: #111827;}
       .ticker-up {color: #16a34a; font-weight: 700;}
