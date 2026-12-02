@@ -246,6 +246,40 @@ st.markdown(
 st.subheader("Headline result")
 st.dataframe(HEADLINE, use_container_width=True, hide_index=True)
 
+st.sidebar.markdown("### Frozen audit trail")
+st.sidebar.markdown(
+    """
+    **Setup:** at least 20 bars fully above/below EMA20, then first touch.  
+    **Entry:** stop order 1¢ beyond signal bar, valid 3 sessions.  
+    **Stop:** 1¢ beyond the other end. **Target:** streak extreme. **Exit:** day 15.  
+    **Costs:** 0.10% round trip. **R:** P&L ÷ planned risk.  
+    **Splits:** Train 2021-01→2024-06 · Validation 2024-07→2025-06 · Test 2025-07→2026-11.
+    """
+)
+
+st.subheader("Why AUC did not become profit")
+m1, m2, m3 = st.columns(3)
+m1.metric("Validation AUC", "0.642", "GradBoost")
+m2.metric("Test ML filter", "-0.18R", "EV rule, top half")
+m3.metric("Test lift", "-0.01R", "95% CI includes zero")
+st.markdown(
+    """
+    <div class="insight"><strong>Plain English:</strong> the model ranks signals better than random, but ranking is not the same as expectancy.
+    On the frozen test split, the ML filter did not improve average R after costs.</div>
+    """,
+    unsafe_allow_html=True,
+)
+
+with st.expander("Model story and limitations"):
+    st.markdown(
+        """
+        - Gradient boosting was selected on validation; AUC was about **0.64**.
+        - Ranking by win probability can raise win rate without raising average R.
+        - EV ranking looked better on validation, but the test lift was **-0.01R**, with a confidence interval including zero.
+        - Limits: saved S&P 500 universe, daily bars only, fixed costs, no live execution/slippage model, and no new signals from Dec 1 prices in this demo.
+        """
+    )
+
 df, loaded_name = load_first_parquet()
 if df is None:
     st.info("No processed parquet file was found beside this app. Copy this file into the repo root so it can read data/processed/trades_final.parquet.")
