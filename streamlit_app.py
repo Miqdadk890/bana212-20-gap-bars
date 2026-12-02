@@ -1,0 +1,327 @@
+import json
+from pathlib import Path
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+APP_DIR = Path(__file__).resolve().parent
+DATA_DIR = APP_DIR / "data" / "processed"
+
+HEADLINE = pd.DataFrame(
+    [
+        {"Period": "Train", "Take every signal": "-0.12R", "ML filter (EV, top half)": "—"},
+        {"Period": "Validation", "Take every signal": "+0.12R", "ML filter (EV, top half)": "+0.25R"},
+        {"Period": "Test", "Take every signal": "-0.17R", "ML filter (EV, top half)": "-0.18R"},
+    ]
+)
+
+
+def find_col(df, candidates):
+    lower = {str(c).lower(): c for c in df.columns}
+    for candidate in candidates:
+        if candidate.lower() in lower:
+            return lower[candidate.lower()]
+    return None
+
+
+def load_first_parquet():
+    for name in ["trades_final.parquet", "trades_full.parquet", "signals.parquet"]:
+        path = DATA_DIR / name
+        if path.exists():
+            try:
+                return pd.read_parquet(path), name
+            except Exception as exc:
+                st.warning(f"Could not read {name}: {exc}")
+    return None, None
+
+
+def add_period(df, date_col):
+    period_col = find_col(df, ["period", "split", "sample", "dataset"])
+    if period_col:
+        return period_col
+    if not date_col:
+        return None
+    dates = pd.to_datetime(df[date_col], errors="coerce")
+    df["period"] = "Test"
+    df.loc[dates <= "2024-06-30", "period"] = "Train"
+    df.loc[(dates > "2024-06-30") & (dates <= "2025-06-30"), "period"] = "Validation"
+    return "period"
+
+
+def metric_card(label, value, note, tone="neutral"):
+    color = "#f87171" if tone == "bad" else "#f9fafb"
+    return f"""
+    <div class="metric-card">
+      <div class="metric-label">{label}</div>
+      <div class="metric-value" style="color:{color}">{value}</div>
+      <div class="metric-note">{note}</div>
+    </div>
+    """
+
+
+def figure_priority(path):
+    name = path.name.lower()
+    if "test_equity" in name:
+        return 0
+    if "test_lift" in name or "bootstrap" in name:
+        return 1
+    if "score" in name or "quintile" in name or "avg_r" in name:
+        return 2
+    if "feature" in name or "importance" in name:
+        return 5
+    return 3
+
+
+st.set_page_config(page_title="20 Gap Bars Dashboard", layout="wide")
+st.markdown(
+    """
+    <style>
+      #MainMenu {visibility: hidden;}
+      footer {visibility: hidden;}
+      .stApp {background: #0b1220; color: #e5e7eb;}
+      section[data-testid="stSidebar"] {background: #0f172a; border-right: 1px solid #1e293b;}
+      section[data-testid="stSidebar"] * {color: #e5e7eb;}
+      section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+      section[data-testid="stSidebar"] [data-baseweb="input"],
+      section[data-testid="stSidebar"] [data-baseweb="base-input"],
+      [data-testid="stDateInput"] [data-baseweb="input"],
+      [data-testid="stDateInput"] [data-baseweb="base-input"],
+      [data-testid="stTextInput"] [data-baseweb="input"],
+      [data-testid="stTextInput"] [data-baseweb="base-input"],
+      [data-testid="stNumberInput"] [data-baseweb="input"],
+      [data-testid="stNumberInput"] [data-baseweb="base-input"] {background: #111827 !important; border-color: #334155 !important; color: #f9fafb !important;}
+      section[data-testid="stSidebar"] input,
+      section[data-testid="stSidebar"] textarea,
+      [data-testid="stDateInput"] input,
+      [data-testid="stTextInput"] input,
+      [data-testid="stNumberInput"] input {background: transparent !important; color: #f9fafb !important; -webkit-text-fill-color: #f9fafb !important; caret-color: #f9fafb; opacity: 1 !important;}
+      [data-testid="stDateInput"] [data-baseweb="input"] *,
+      [data-testid="stDateInput"] [data-baseweb="base-input"] *,
+      section[data-testid="stSidebar"] [data-baseweb="select"] svg,
+      section[data-testid="stSidebar"] [data-baseweb="input"] svg {color: #f9fafb !important; fill: #f9fafb !important; -webkit-text-fill-color: #f9fafb !important; opacity: 1 !important;}
+      section[data-testid="stSidebar"] input::placeholder,
+      [data-testid="stTextInput"] input::placeholder {color: #94a3b8 !important; -webkit-text-fill-color: #94a3b8 !important;}
+      header[data-testid="stHeader"] {background: transparent;}
+      .block-container {max-width: 1180px; padding-top: 4.5rem; padding-bottom: 3rem;}
+      h1, h2, h3 {color: #f9fafb !important;}
+      .eyebrow {font-size: 0.82rem; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: #93c5fd; font-weight: 800; margin-bottom: 0.35rem;}
+      .subtitle {color: #cbd5e1; font-size: 1.02rem; margin-top: -0.35rem;}
+      .metric-card {background: #111827; border: 1px solid #334155; border-radius: 16px; padding: 18px 18px 14px 18px; min-height: 118px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);}
+      .metric-label {font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; font-weight: 700;}
+      .metric-value {font-size: 2.15rem; line-height: 1.05; font-weight: 800; margin-top: 8px;}
+      .metric-note {color: #94a3b8; font-size: 0.9rem; margin-top: 6px;}
+      .insight {background: #172554; border-left: 5px solid #60a5fa; border-radius: 12px; padding: 16px 18px; margin: 18px 0 8px 0; color: #dbeafe;}
+      .takeaway {background: #020617; color: #f9fafb; border: 1px solid #334155; border-radius: 16px; padding: 20px 22px; margin-top: 22px;}
+      .takeaway strong {color: #ffffff;}
+      .small-note {color: #94a3b8; font-size: 0.9rem;}
+      [data-testid="stMetricLabel"] {color: #94a3b8 !important;}
+      [data-testid="stMetricValue"] {color: #f9fafb !important;}
+      [data-testid="stDataFrame"] {background: #111827; border-radius: 12px;}
+      [data-testid="stExpander"] {background: #111827; border: 1px solid #334155; border-radius: 12px;}
+      [data-testid="stDateInput"] * {color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important;}
+      [data-testid="stDateInput"] [data-testid="stWidgetLabel"],
+      [data-testid="stDateInput"] [data-testid="stWidgetLabel"] * {color: #e5e7eb !important; -webkit-text-fill-color: #e5e7eb !important;}
+      [data-testid="stDateInput"] [data-baseweb="input"],
+      [data-testid="stDateInput"] [data-baseweb="base-input"],
+      [data-testid="stDateInput"] [data-baseweb="datepicker"] {background: #ffffff !important;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown('<div class="eyebrow">BANA 212 · Group B2 · Safe interactive demo</div>', unsafe_allow_html=True)
+st.title("20 Gap Bars trading strategy")
+st.markdown(
+    '<div class="subtitle">Saved repo outputs only. Filters explore saved trades; the frozen headline does not change.</div>',
+    unsafe_allow_html=True,
+)
+
+c1, c2, c3, c4 = st.columns(4)
+c1.markdown(metric_card("Test · take every signal", "-0.17R", "612 test trades", "bad"), unsafe_allow_html=True)
+c2.markdown(metric_card("Test · ML filter", "-0.18R", "EV rule, top half", "bad"), unsafe_allow_html=True)
+c3.markdown(metric_card("ML lift", "-0.01R", "95% CI includes zero", "bad"), unsafe_allow_html=True)
+c4.markdown(metric_card("Ranking AUC", "0.64", "Ranks signals, not profit"), unsafe_allow_html=True)
+
+st.markdown(
+    """
+    <div class="insight"><strong>Verdict:</strong> the model can rank signals, but the ranking did not become out-of-sample profit.
+    On the test period, the ML filter was about the same as taking every signal.</div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.subheader("Headline result")
+st.dataframe(HEADLINE, use_container_width=True, hide_index=True)
+
+df, loaded_name = load_first_parquet()
+if df is None:
+    st.info("No processed parquet file was found beside this app. Copy this file into the repo root so it can read data/processed/trades_final.parquet.")
+else:
+    r_col = find_col(df, ["R", "r", "return_r", "r_multiple", "profit_r", "outcome_r", "result_r"])
+    date_col = find_col(df, ["signal_date", "entry_date", "date", "exit_date", "trade_date"])
+    work = df.copy()
+    period_col = add_period(work, date_col) if date_col else find_col(work, ["period", "split", "sample"])
+
+    if r_col:
+        work[r_col] = pd.to_numeric(work[r_col], errors="coerce")
+        work = work.dropna(subset=[r_col])
+        work["win"] = (work[r_col] > 0).astype(int)
+        if date_col:
+            work[date_col] = pd.to_datetime(work[date_col], errors="coerce")
+            work = work.sort_values(date_col)
+
+        st.sidebar.header("Explore saved trades")
+        st.sidebar.caption("Safe filters only. These do not rerun the backtest or change the frozen test result.")
+        filtered = work.copy()
+
+        if period_col:
+            period_order = ["Train", "Validation", "Test"]
+            available_periods = [p for p in period_order if p in set(filtered[period_col].astype(str))]
+            if not available_periods:
+                available_periods = sorted(filtered[period_col].astype(str).unique())
+            selected_periods = st.sidebar.multiselect("Period", available_periods, default=available_periods)
+            filtered = filtered[filtered[period_col].astype(str).isin(selected_periods)]
+
+        if date_col and filtered[date_col].notna().any():
+            min_date = filtered[date_col].min().date()
+            max_date = filtered[date_col].max().date()
+            chosen_dates = st.sidebar.date_input("Signal date range", value=(min_date, max_date), min_value=min_date, max_value=max_date)
+            if isinstance(chosen_dates, tuple) and len(chosen_dates) == 2:
+                start_date, end_date = chosen_dates
+                filtered = filtered[(filtered[date_col].dt.date >= start_date) & (filtered[date_col].dt.date <= end_date)]
+
+        ticker_col = find_col(filtered, ["ticker", "symbol"])
+        if ticker_col:
+            ticker_text = st.sidebar.text_input("Ticker contains", placeholder="e.g. AAPL")
+            if ticker_text.strip():
+                filtered = filtered[filtered[ticker_col].astype(str).str.contains(ticker_text.strip(), case=False, na=False)]
+
+        score_col = find_col(filtered, ["ev", "expected_value", "pred_r", "predicted_r", "p_win", "prob_win", "model_score"])
+        if score_col:
+            filtered[score_col] = pd.to_numeric(filtered[score_col], errors="coerce")
+            keep_pct = st.sidebar.slider(f"Keep top % by {score_col}", min_value=10, max_value=100, value=100, step=5)
+            if keep_pct < 100 and filtered[score_col].notna().any():
+                cutoff = filtered[score_col].quantile(1 - keep_pct / 100)
+                filtered = filtered[filtered[score_col] >= cutoff]
+            st.sidebar.caption("Score filter uses saved scores only; it is exploratory, not a new frozen test.")
+
+        filtered = filtered.sort_values(date_col) if date_col else filtered
+        filtered["trade"] = range(1, len(filtered) + 1)
+        filtered["cum_R"] = filtered[r_col].cumsum()
+
+        st.subheader("Explore saved trades")
+        if filtered.empty:
+            st.info("No saved trades match those filters.")
+        else:
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Trades shown", f"{len(filtered):,}")
+            m2.metric("Average R", f"{filtered[r_col].mean():.3f}R")
+            m3.metric("Win rate", f"{filtered['win'].mean() * 100:.1f}%")
+            m4.metric("Total R", f"{filtered[r_col].sum():.1f}R")
+
+            chart_data = filtered[["trade", "cum_R"]].copy()
+            line = (
+                alt.Chart(chart_data)
+                .mark_line(color="#1f6feb", strokeWidth=2)
+                .encode(
+                    x=alt.X("trade:Q", title="Trade number in filtered view"),
+                    y=alt.Y("cum_R:Q", title="Cumulative R"),
+                )
+                .properties(height=330)
+            )
+            zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="#94a3b8", strokeDash=[5, 5]).encode(y="y:Q")
+            chart = (line + zero).configure(background="transparent").configure_axis(
+                labelColor="#cbd5e1", titleColor="#e5e7eb", gridColor="#334155", domainColor="#475569", tickColor="#475569"
+            ).configure_view(stroke="transparent")
+            st.altair_chart(chart, use_container_width=True)
+
+            with st.expander("Filtered summary and sample rows"):
+                if period_col:
+                    summary = (
+                        filtered.groupby(period_col)
+                        .agg(trades=(r_col, "size"), avg_R=(r_col, "mean"), win_rate=("win", "mean"))
+                        .reindex(["Train", "Validation", "Test"])
+                        .dropna(how="all")
+                        .reset_index()
+                    )
+                    summary["avg_R"] = summary["avg_R"].round(3)
+                    summary["win_rate"] = (summary["win_rate"] * 100).round(1).astype(str) + "%"
+                    st.caption("Exploratory filtered view from trades_final.parquet. The headline table uses the frozen split after boundary drops.")
+                    st.dataframe(summary, use_container_width=True, hide_index=True)
+                show_cols = [c for c in [date_col, ticker_col, period_col, r_col, "win", score_col] if c and c in filtered.columns]
+                st.dataframe(filtered[show_cols].head(20), use_container_width=True, hide_index=True)
+
+        if date_col and work[date_col].notna().any():
+            st.subheader("Paper demo")
+            st.caption("Historical paper demo only. Pick a demo date; the app shows saved signals after that date as if they were next. This is not live market data and not trading advice.")
+            all_min_date = work[date_col].min().date()
+            all_max_date = work[date_col].max().date()
+            default_demo_date = pd.Timestamp("2025-07-01").date()
+            if default_demo_date < all_min_date or default_demo_date > all_max_date:
+                default_demo_date = all_min_date
+            p1, p2 = st.columns(2)
+            demo_date = p1.date_input("Demo date", value=default_demo_date, min_value=all_min_date, max_value=all_max_date)
+            paper_n = p2.slider("Next paper signals", min_value=5, max_value=50, value=20, step=5)
+            paper = work[work[date_col].dt.date > demo_date].head(paper_n).copy()
+            if paper.empty:
+                st.info("No saved signals after that demo date.")
+            else:
+                paper["paper_trade"] = range(1, len(paper) + 1)
+                paper["paper_cum_R"] = paper[r_col].cumsum()
+                q1, q2, q3, q4 = st.columns(4)
+                q1.metric("Paper signals", f"{len(paper):,}")
+                q2.metric("Paper average R", f"{paper[r_col].mean():.3f}R")
+                q3.metric("Paper win rate", f"{paper['win'].mean() * 100:.1f}%")
+                q4.metric("Paper total R", f"{paper[r_col].sum():.1f}R")
+                paper_line = (
+                    alt.Chart(paper[["paper_trade", "paper_cum_R"]])
+                    .mark_line(color="#b45309", strokeWidth=2)
+                    .encode(
+                        x=alt.X("paper_trade:Q", title="Paper signal number"),
+                        y=alt.Y("paper_cum_R:Q", title="Paper cumulative R"),
+                    )
+                    .properties(height=260)
+                )
+                paper_zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="#94a3b8", strokeDash=[5, 5]).encode(y="y:Q")
+                paper_chart = (paper_line + paper_zero).configure(background="transparent").configure_axis(
+                    labelColor="#cbd5e1", titleColor="#e5e7eb", gridColor="#334155", domainColor="#475569", tickColor="#475569"
+                ).configure_view(stroke="transparent")
+                st.altair_chart(paper_chart, use_container_width=True)
+                paper_cols = [c for c in [date_col, ticker_col, period_col, r_col, "win"] if c and c in paper.columns]
+                st.dataframe(paper[paper_cols], use_container_width=True, hide_index=True)
+    else:
+        st.warning("The loaded parquet file does not have an obvious R column, so only the headline table is shown.")
+
+figure_paths = []
+for folder in ["figures_final", "figures", "figures_full"]:
+    folder_path = APP_DIR / folder
+    if folder_path.exists():
+        figure_paths.extend(folder_path.glob("*.png"))
+        figure_paths.extend(folder_path.glob("*.jpg"))
+figure_paths = sorted(figure_paths, key=lambda p: (figure_priority(p), p.name.lower()))
+
+if figure_paths:
+    st.subheader("Key saved figures")
+    for path in figure_paths[:3]:
+        st.image(str(path), caption=path.name, use_container_width=True)
+    if len(figure_paths) > 3:
+        with st.expander("More saved figures"):
+            for path in figure_paths[3:]:
+                st.image(str(path), caption=path.name, use_container_width=True)
+
+selection_path = APP_DIR / "selection.json"
+if selection_path.exists():
+    with st.expander("Frozen model selection"):
+        try:
+            st.json(json.loads(selection_path.read_text()))
+        except Exception as exc:
+            st.warning(f"Could not read selection.json: {exc}")
+
+st.markdown(
+    """
+    <div class="takeaway"><strong>Takeaway:</strong> predicting wins is not the same as predicting profit.
+    The setup loses under strict rules, and the validation gain from the ML filter did not survive the test period.</div>
+    """,
+    unsafe_allow_html=True,
+)
