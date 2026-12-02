@@ -277,9 +277,9 @@ else:
         if date_col and paper_source[date_col].notna().any():
             st.subheader("Paper demo")
             st.caption("Historical paper demo only. Pick a demo date; the app shows saved signals after that date as if they were next. It uses the current sidebar filters, including ticker. This is not live market data and not trading advice.")
-            all_min_date = paper_source[date_col].min().date()
-            all_max_date = paper_source[date_col].max().date()
-            unique_demo_dates = sorted(paper_source[date_col].dt.date.unique())
+            all_min_date = work[date_col].min().date()
+            all_max_date = work[date_col].max().date()
+            unique_demo_dates = sorted(work[date_col].dt.date.unique())
             max_demo_date = unique_demo_dates[-2] if len(unique_demo_dates) > 1 else all_max_date
             default_demo_date = pd.Timestamp("2025-07-01").date()
             if default_demo_date < all_min_date or default_demo_date > max_demo_date:
@@ -289,7 +289,7 @@ else:
             paper_n = p2.slider("Next paper signals", min_value=5, max_value=50, value=20, step=5)
             paper = paper_source[paper_source[date_col].dt.date > demo_date].head(paper_n).copy()
             if paper.empty:
-                st.info("No saved signals after that demo date.")
+                st.info("No saved signals for the current filters after that demo date. Choose an earlier demo date or All tickers.")
             else:
                 paper["paper_trade"] = range(1, len(paper) + 1)
                 paper["paper_cum_R"] = paper[r_col].cumsum()
