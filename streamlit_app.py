@@ -116,6 +116,13 @@ st.markdown(
       .takeaway {background: #020617; color: #f9fafb; border: 1px solid #334155; border-radius: 16px; padding: 20px 22px; margin-top: 22px;}
       .takeaway strong {color: #ffffff;}
       .small-note {color: #94a3b8; font-size: 0.9rem;}
+      .ticker-tape {overflow: hidden; white-space: nowrap; background: rgba(255,255,255,0.96); border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 0; margin: 14px 0 18px 0; box-shadow: 0 8px 24px rgba(0,0,0,0.22);}
+      .ticker-track {display: inline-block; padding-left: 100%; animation: ticker-scroll 28s linear infinite;}
+      .ticker-item {display: inline-block; margin: 0 22px; font-size: 1.05rem; color: #111827;}
+      .ticker-symbol {font-weight: 800; color: #111827;}
+      .ticker-up {color: #16a34a; font-weight: 700;}
+      .ticker-down {color: #dc2626; font-weight: 700;}
+      @keyframes ticker-scroll {0% {transform: translateX(0);} 100% {transform: translateX(-100%);}}
       [data-testid="stMetric"] {background: rgba(2,6,23,0.90); border: 1px solid rgba(148,163,184,0.40); border-radius: 14px; padding: 12px 14px;}
       [data-testid="stMetricLabel"] {color: #e5e7eb !important; text-shadow: 0 2px 8px rgba(0,0,0,0.9);}
       [data-testid="stMetricValue"] {color: #ffffff !important; text-shadow: 0 2px 10px rgba(0,0,0,0.9);}
@@ -159,35 +166,52 @@ st.markdown(
 
 
 @st.cache_data(ttl=300, show_spinner=False)
-def load_sp500_quote():
+def load_market_tape():
+    symbols = [
+        ("S&P 500", "^GSPC"),
+        ("NASDAQ", "^IXIC"),
+        ("DOW", "^DJI"),
+        ("NVDA", "NVDA"),
+        ("AAPL", "AAPL"),
+        ("MSFT", "MSFT"),
+    ]
+    items = []
     try:
         import yfinance as yf
 
-        hist = yf.Ticker("^GSPC").history(period="5d", interval="1d", auto_adjust=False)
-        if hist.empty or "Close" not in hist:
-            return None
-        closes = hist["Close"].dropna()
-        if closes.empty:
-            return None
-        latest = float(closes.iloc[-1])
-        previous = float(closes.iloc[-2]) if len(closes) > 1 else latest
-        change = latest - previous
-        pct = (change / previous * 100) if previous else 0.0
-        as_of = pd.to_datetime(closes.index[-1]).strftime("%Y-%m-%d")
-        return {"price": latest, "change": change, "pct": pct, "as_of": as_of}
+        for label, symbol in symbols:
+            hist = yf.Ticker(symbol).history(period="5d", interval="1d", auto_adjust=False)
+            if hist.empty or "Close" not in hist:
+                continue
+            closes = hist["Close"].dropna()
+            if closes.empty:
+                continue
+            latest = float(closes.iloc[-1])
+            previous = float(closes.iloc[-2]) if len(closes) > 1 else latest
+            change = latest - previous
+            pct = (change / previous * 100) if previous else 0.0
+            items.append({"label": label, "price": latest, "change": change, "pct": pct})
     except Exception:
-        return None
+        return []
+    return items
 
 
-sp500_quote = load_sp500_quote()
-if sp500_quote:
-    s1, s2, s3 = st.columns(3)
-    s1.metric("S&P 500 (^GSPC)", f"{sp500_quote['price']:,.2f}", f"{sp500_quote['change']:+,.2f} ({sp500_quote['pct']:+.2f}%)")
-    s2.metric("Latest price date", sp500_quote["as_of"])
-    s3.metric("Price source", "Yahoo Finance", "refreshes every 5 min")
-    st.caption("Latest available S&P 500 market price for demo context only. The backtest below still uses saved repo outputs.")
+market_tape = load_market_tape()
+if market_tape:
+    tape_items = ""
+    for item in market_tape:
+        css_class = "ticker-up" if item["change"] >= 0 else "ticker-down"
+        tape_items += (
+            f'<span class="ticker-item"><span class="ticker-symbol">{item["label"]}</span> '
+            f'{item["price"]:,.2f} <span class="{css_class}">{item["change"]:+,.2f} ({item["pct"]:+.2f}%)</span></span>'
+        )
+    st.markdown(
+        f'<div class="ticker-tape"><div class="ticker-track">{tape_items}{tape_items}</div></div>',
+        unsafe_allow_html=True,
+    )
+    st.caption("Latest available market prices for demo context only. The backtest below still uses saved repo outputs.")
 else:
-    st.caption("S&P 500 latest price is unavailable right now. The backtest below still uses saved repo outputs.")
+    st.caption("Market ticker prices are unavailable right now. The backtest below still uses saved repo outputs.")
 
 c1, c2, c3, c4 = st.columns(4)
 c1.markdown(metric_card("Test · take every signal", "-0.17R", "612 test trades", "bad"), unsafe_allow_html=True)
