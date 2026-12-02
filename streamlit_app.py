@@ -285,6 +285,24 @@ with st.expander("Model story and limitations"):
         """
     )
 
+st.subheader("Revised demo rules")
+st.markdown(
+    """
+    <div class="insight"><strong>Rule fix:</strong> do not change the frozen test after seeing it. The fix is a stricter gate before deployment:
+    stop or rethink the setup if validation lift is not clearly positive after costs.</div>
+    """,
+    unsafe_allow_html=True,
+)
+r1, r2, r3 = st.columns(3)
+r1.markdown("**Gate 1 — Stop rule**\n\nIf the validation lift CI includes zero, do not deploy the filter.")
+r2.markdown("**Gate 2 — Threshold rule**\n\nChoose θ by walk-forward lower confidence bound, not best R; stress-test by removing the best month.")
+r3.markdown("**Gate 3 — Bootstrap rule**\n\nResample by date, not by trade, because same-day trades are correlated.")
+st.markdown(
+    """
+    **Bias check:** survivorship bias likely makes −0.17R too optimistic; stop-first is conservative; costs/slippage hit every trade and matter most.
+    """
+)
+
 df, loaded_name = load_first_parquet()
 if df is None:
     st.info("No processed parquet file was found beside this app. Copy this file into the repo root so it can read data/processed/trades_final.parquet.")
