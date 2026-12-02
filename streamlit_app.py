@@ -79,8 +79,9 @@ st.markdown(
     <style>
       #MainMenu {visibility: hidden;}
       footer {visibility: hidden;}
-      .stApp {background: #0b1220; color: #e5e7eb;}
-      section[data-testid="stSidebar"] {background: #0f172a; border-right: 1px solid #1e293b;}
+      body {background: linear-gradient(rgba(2,6,23,0.82), rgba(2,6,23,0.92)), url("https://us-east-1.linodeobjects.com/afr/2013/11/Wall-Street-e1599409978931.jpg") center center / cover fixed no-repeat; background-color: #0b1220;}
+      .stApp, [data-testid="stAppViewContainer"], [data-testid="stAppViewContainer"] > .main {background: transparent !important; color: #e5e7eb;}
+      section[data-testid="stSidebar"] {background: rgba(15,23,42,0.90); border-right: 1px solid #1e293b;}
       section[data-testid="stSidebar"] * {color: #e5e7eb;}
       section[data-testid="stSidebar"] [data-baseweb="select"] > div,
       section[data-testid="stSidebar"] [data-baseweb="input"],
@@ -104,10 +105,10 @@ st.markdown(
       [data-testid="stTextInput"] input::placeholder {color: #94a3b8 !important; -webkit-text-fill-color: #94a3b8 !important;}
       header[data-testid="stHeader"] {background: transparent;}
       .block-container {max-width: 1180px; padding-top: 4.5rem; padding-bottom: 3rem;}
-      h1, h2, h3 {color: #f9fafb !important;}
-      .eyebrow {font-size: 0.82rem; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: #93c5fd; font-weight: 800; margin-bottom: 0.35rem;}
-      .subtitle {color: #cbd5e1; font-size: 1.02rem; margin-top: -0.35rem;}
-      .metric-card {background: #111827; border: 1px solid #334155; border-radius: 16px; padding: 18px 18px 14px 18px; min-height: 118px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);}
+      h1, h2, h3 {color: #f9fafb !important; text-shadow: 0 2px 14px rgba(0,0,0,0.75);}
+      .eyebrow {font-size: 0.82rem; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: #93c5fd; font-weight: 800; margin-bottom: 0.35rem; text-shadow: 0 2px 10px rgba(0,0,0,0.8);}
+      .subtitle {color: #e2e8f0; font-size: 1.02rem; margin-top: -0.35rem; text-shadow: 0 2px 10px rgba(0,0,0,0.8);}
+      .metric-card {background: rgba(17,24,39,0.88); border: 1px solid #334155; border-radius: 16px; padding: 18px 18px 14px 18px; min-height: 118px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);}
       .metric-label {font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; font-weight: 700;}
       .metric-value {font-size: 2.15rem; line-height: 1.05; font-weight: 800; margin-top: 8px;}
       .metric-note {color: #94a3b8; font-size: 0.9rem; margin-top: 6px;}
@@ -115,8 +116,11 @@ st.markdown(
       .takeaway {background: #020617; color: #f9fafb; border: 1px solid #334155; border-radius: 16px; padding: 20px 22px; margin-top: 22px;}
       .takeaway strong {color: #ffffff;}
       .small-note {color: #94a3b8; font-size: 0.9rem;}
-      [data-testid="stMetricLabel"] {color: #94a3b8 !important;}
-      [data-testid="stMetricValue"] {color: #f9fafb !important;}
+      [data-testid="stMetric"] {background: rgba(2,6,23,0.90); border: 1px solid rgba(148,163,184,0.40); border-radius: 14px; padding: 12px 14px;}
+      [data-testid="stMetricLabel"] {color: #e5e7eb !important; text-shadow: 0 2px 8px rgba(0,0,0,0.9);}
+      [data-testid="stMetricValue"] {color: #ffffff !important; text-shadow: 0 2px 10px rgba(0,0,0,0.9);}
+      [data-testid="stVegaLiteChart"] {background: rgba(2,6,23,0.80); border-radius: 14px; padding: 8px;}
+      [data-testid="stCaptionContainer"] {color: #e5e7eb !important; text-shadow: 0 2px 8px rgba(0,0,0,0.9);}
       [data-testid="stDataFrame"] {background: #111827; border-radius: 12px;}
       [data-testid="stExpander"] {background: #111827; border: 1px solid #334155; border-radius: 12px;}
       [data-testid="stDateInput"] * {color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important;}
@@ -125,6 +129,22 @@ st.markdown(
       [data-testid="stDateInput"] [data-baseweb="input"],
       [data-testid="stDateInput"] [data-baseweb="base-input"],
       [data-testid="stDateInput"] [data-baseweb="datepicker"] {background: #ffffff !important;}
+      [data-testid="stTextInput"] * {color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important;}
+      [data-testid="stTextInput"] [data-testid="stWidgetLabel"],
+      [data-testid="stTextInput"] [data-testid="stWidgetLabel"] * {color: #e5e7eb !important; -webkit-text-fill-color: #e5e7eb !important;}
+      [data-testid="stTextInput"] [data-baseweb="input"],
+      [data-testid="stTextInput"] [data-baseweb="base-input"] {background: #ffffff !important;}
+      [data-testid="stTextInput"] input::placeholder {color: #4b5563 !important; -webkit-text-fill-color: #4b5563 !important; opacity: 1 !important;}
+      section[data-testid="stSidebar"] [data-testid="stTextInput"] input,
+      section[data-testid="stSidebar"] [data-testid="stTextInput"] [data-baseweb="input"] input,
+      section[data-testid="stSidebar"] [data-testid="stTextInput"] [data-baseweb="base-input"] input {color: #111827 !important; -webkit-text-fill-color: #111827 !important; caret-color: #111827 !important; opacity: 1 !important;}
+      section[data-testid="stSidebar"] [data-testid="stTextInput"] input::placeholder {color: #4b5563 !important; -webkit-text-fill-color: #4b5563 !important; opacity: 1 !important;}
+      section[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {background: #ffffff !important; border-color: #334155 !important;}
+      section[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] *,
+      section[data-testid="stSidebar"] [data-testid="stSelectbox"] input {color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important;}
+      section[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-testid="stWidgetLabel"],
+      section[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-testid="stWidgetLabel"] * {color: #e5e7eb !important; -webkit-text-fill-color: #e5e7eb !important;}
+      [data-baseweb="popover"] li, [data-baseweb="menu"] li {color: #111827 !important; -webkit-text-fill-color: #111827 !important;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -133,7 +153,7 @@ st.markdown(
 st.markdown('<div class="eyebrow">BANA 212 · Group B2 · Safe interactive demo</div>', unsafe_allow_html=True)
 st.title("20 Gap Bars trading strategy")
 st.markdown(
-    '<div class="subtitle">Saved repo outputs only. Filters explore saved trades; the frozen headline does not change.</div>',
+    '<div class="subtitle">414 S&P 500 stocks, 2021–2026 · Saved repo outputs only. Filters explore saved trades; the frozen headline does not change.</div>',
     unsafe_allow_html=True,
 )
 
@@ -193,9 +213,10 @@ else:
 
         ticker_col = find_col(filtered, ["ticker", "symbol"])
         if ticker_col:
-            ticker_text = st.sidebar.text_input("Ticker contains", placeholder="e.g. AAPL")
-            if ticker_text.strip():
-                filtered = filtered[filtered[ticker_col].astype(str).str.contains(ticker_text.strip(), case=False, na=False)]
+            ticker_options = ["All tickers"] + sorted(work[ticker_col].dropna().astype(str).unique().tolist())
+            selected_ticker = st.sidebar.selectbox("Ticker", ticker_options, index=0)
+            if selected_ticker != "All tickers":
+                filtered = filtered[filtered[ticker_col].astype(str) == selected_ticker]
 
         score_col = find_col(filtered, ["ev", "expected_value", "pred_r", "predicted_r", "p_win", "prob_win", "model_score"])
         if score_col:
@@ -257,11 +278,13 @@ else:
             st.caption("Historical paper demo only. Pick a demo date; the app shows saved signals after that date as if they were next. This is not live market data and not trading advice.")
             all_min_date = work[date_col].min().date()
             all_max_date = work[date_col].max().date()
+            unique_demo_dates = sorted(work[date_col].dt.date.unique())
+            max_demo_date = unique_demo_dates[-2] if len(unique_demo_dates) > 1 else all_max_date
             default_demo_date = pd.Timestamp("2025-07-01").date()
-            if default_demo_date < all_min_date or default_demo_date > all_max_date:
+            if default_demo_date < all_min_date or default_demo_date > max_demo_date:
                 default_demo_date = all_min_date
             p1, p2 = st.columns(2)
-            demo_date = p1.date_input("Demo date", value=default_demo_date, min_value=all_min_date, max_value=all_max_date)
+            demo_date = p1.date_input("Demo date", value=default_demo_date, min_value=all_min_date, max_value=max_demo_date)
             paper_n = p2.slider("Next paper signals", min_value=5, max_value=50, value=20, step=5)
             paper = work[work[date_col].dt.date > demo_date].head(paper_n).copy()
             if paper.empty:
