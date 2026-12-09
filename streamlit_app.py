@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import altair as alt
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -300,8 +301,167 @@ r3.markdown("**Gate 3 — Bootstrap rule**\n\nResample by date, not by trade, be
 st.markdown(
     """
     **Bias check:** survivorship bias likely makes −0.17R too optimistic; stop-first is conservative; costs/slippage hit every trade and matter most.
+    Note: the headline R figures are before costs; after the 0.10% round-trip cost the test average is about −0.22R.
     """
 )
+
+# =====================================================================
+# Rule lab: Ning's target vs a fixed 1R stop / kR target, on fresh Yahoo prices
+# =====================================================================
+
+
+def fmt_rule_table(t):
+    t = t.copy()
+    for c in ["Win rate", "Break-even win rate", "Target hit"]:
+        t[c] = (t[c] * 100).map(lambda v: f"{v:.1f}%" if pd.notna(v) else "—")
+    for c in ["Avg R (before costs)", "Avg R (after costs)"]:
+        t[c] = t[c].map(lambda v: f"{v:+.3f}R")
+    t["Total R (after costs)"] = t["Total R (after costs)"].map(lambda v: f"{v:+.1f}R")
+    return t
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def rule_lab_data(n_tickers):
+    import rule_lab as rl
+
+    return rl.build_dataset(n_tickers)
+
+
+st.subheader("Rule lab: fixed 1R stop vs fixed R target, on fresh Yahoo prices")
+st.markdown(
+    """
+    <div class="insight"><strong>The idea being tested:</strong> Ning's stop is already 1R (one tick beyond the signal bar).
+    What differs is the target. The frozen rule exits at the streak extreme, which is a different distance on every trade
+    (median about 1.5R). The alternative fixes it at a set multiple of risk, e.g. <strong>3.4R</strong>.
+    With a 1R loss and a 3.4R win, the strategy breaks even at a win rate of 1 / (1 + 3.4) ≈ <strong>22.7%</strong> before costs.
+    A wider target only helps if the win rate falls by less than that.</div>
+    """,
+    unsafe_allow_html=True,
+)
+
+lab_ok = (APP_DIR / "rule_lab.py").exists() and (DATA_DIR / "universe.csv").exists()
+if not lab_ok:
+    st.info("Rule lab needs rule_lab.py and data/processed/universe.csv beside this app.")
+else:
+    l1, l2, l3 = st.columns([1.2, 1, 1])
+    target_r = l1.slider("Fixed target (R)", min_value=1.0, max_value=5.0, value=3.4, step=0.1)
+    universe_size = l2.selectbox("Tickers", ["All (414)", "First 200", "First 100", "First 50"], index=0)
+    n_map = {"All (414)": None, "First 200": 200, "First 100": 100, "First 50": 50}
+    run = l3.button("Download fresh prices and run", use_container_width=True)
+    if run:
+        st.session_state["lab_n"] = n_map[universe_size]
+
+    if "lab_n" in st.session_state:
+        import rule_lab as rl
+
+        try:
+            with st.spinner("Downloading fresh daily prices from Yahoo Finance and rebuilding signals (about a minute the first time)…"):
+                ind, signals, spy, vix, universe = rule_lab_data(st.session_state["lab_n"])
+        except Exception as exc:
+            st.error(f"Could not download fresh prices: {exc}")
+        else:
+            st.caption(
+                f"Prices up to **{ind['date'].max():%d %b %Y}** · {ind['ticker'].nunique()} tickers · "
+                f"{len(signals):,} signals · entry window 3 sessions, time exit day 15, 0.10% round-trip cost. "
+                "Same signals and entries for both rules; only the target differs."
+            )
+            table, runs = rl.compare_rules(signals, ind, target_r)
+            st.markdown(fmt_rule_table(table).to_html(index=False, classes="white-table"), unsafe_allow_html=True)
+
+            chart_df = table[table["Period"] != "All"][["Rule", "Period", "Avg R (after costs)"]]
+            bars = (
+                alt.Chart(chart_df)
+                .mark_bar()
+                .encode(
+                    x=alt.X("Period:N", sort=rl.PERIOD_ORDER, title=None),
+                    xOffset="Rule:N",
+                    y=alt.Y("Avg R (after costs):Q", title="Average R per trade, after costs"),
+                    color=alt.Color("Rule:N", scale=alt.Scale(range=["#60a5fa", "#f59e0b"]),
+                                    legend=alt.Legend(orient="top", title=None, labelColor="#e5e7eb")),
+                    tooltip=["Rule", "Period", alt.Tooltip("Avg R (after costs):Q", format="+.3f")],
+                )
+                .properties(height=300)
+            )
+            st.altair_chart(
+                (bars + alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="#94a3b8").encode(y="y:Q"))
+                .configure(background="transparent")
+                .configure_axis(labelColor="#cbd5e1", titleColor="#e5e7eb", gridColor="#334155",
+                                domainColor="#475569", tickColor="#475569")
+                .configure_view(stroke="transparent"),
+                use_container_width=True,
+            )
+
+            # automatic, honest verdict on the test period
+            tt = table.set_index(["Rule", "Period"])["Avg R (after costs)"]
+            rules = table["Rule"].unique()
+            if (rules[0], "Test") in tt.index and (rules[1], "Test") in tt.index:
+                a, b = tt[(rules[0], "Test")], tt[(rules[1], "Test")]
+                tr_a = tt.get((rules[0], "Train"), np.nan)
+                tr_b = tt.get((rules[1], "Train"), np.nan)
+                better_train = "better" if tr_b > tr_a else "worse"
+                st.markdown(
+                    f"""<div class="takeaway"><strong>Read-out:</strong> on the training period the {target_r:g}R target was
+                    {better_train} than Ning's rule ({tr_b:+.3f}R vs {tr_a:+.3f}R per trade). On the test period it made
+                    <strong>{b:+.3f}R</strong> per trade after costs, vs <strong>{a:+.3f}R</strong> for Ning's rule
+                    ({b - a:+.3f}R difference). {"Both are still negative, so neither rule is worth trading on this evidence." if max(a, b) <= 0 else "Treat a positive test result as a hypothesis to confirm on the fresh period, not a green light."}</div>""",
+                    unsafe_allow_html=True,
+                )
+            st.caption(
+                "Discipline: choose the target on Train (and confirm on Validation). If you move the slider until the Test row looks good, "
+                "the Test row stops being an honest check. The 'Fresh' row only has trades signalled and closed after the project's data ended."
+            )
+
+            with st.expander("Why winners and losers can't be kept equal: win rate vs target (training period)"):
+                sweep = rl.target_sweep(signals, ind)
+                long_sweep = sweep.melt(
+                    id_vars="Target (R)", value_vars=["Win rate", "Break-even win rate"], var_name="Series", value_name="Rate"
+                )
+                sweep_chart = (
+                    alt.Chart(long_sweep)
+                    .mark_line(point=True, strokeWidth=2)
+                    .encode(
+                        x=alt.X("Target (R):Q", title="Fixed target, in R"),
+                        y=alt.Y("Rate:Q", axis=alt.Axis(format="%"), title="Win rate"),
+                        color=alt.Color("Series:N", scale=alt.Scale(range=["#94a3b8", "#22c55e"]),
+                                        legend=alt.Legend(orient="top", title=None, labelColor="#e5e7eb")),
+                        strokeDash=alt.condition("datum.Series == 'Break-even win rate'", alt.value([5, 4]), alt.value([0])),
+                    )
+                    .properties(height=280)
+                    .configure(background="transparent")
+                    .configure_axis(labelColor="#cbd5e1", titleColor="#e5e7eb", gridColor="#334155",
+                                    domainColor="#475569", tickColor="#475569")
+                    .configure_view(stroke="transparent")
+                )
+                st.altair_chart(sweep_chart, use_container_width=True)
+                show = sweep.copy()
+                show["Win rate"] = (show["Win rate"] * 100).round(1).astype(str) + "%"
+                show["Break-even win rate"] = (show["Break-even win rate"] * 100).round(1).astype(str) + "%"
+                show["Avg R (after costs)"] = show["Avg R (after costs)"].map(lambda v: f"{v:+.3f}R")
+                st.markdown(show.to_html(index=False, classes="white-table"), unsafe_allow_html=True)
+                st.caption(
+                    "The market sets the win rate, not the trader: the further the target, the fewer trades reach it. "
+                    "A target only pays when the green line stays above the dashed break-even line (before costs)."
+                )
+
+            st.markdown("**Newest signals on fresh prices (paper only)**")
+            recent = rl.latest_signals(signals, ind, target_r, n_sessions=5)
+            if recent.empty:
+                st.info("No new 20-gap-bar signals in the last 5 trading sessions.")
+            else:
+                scores = rl.score_with_frozen_model(
+                    signals[signals["signal_date"].isin(recent["signal_date"].unique())], ind, spy, vix, universe
+                )
+                if scores is not None:
+                    recent = recent.merge(scores, on=["ticker", "signal_date", "direction"], how="left")
+                recent["signal_date"] = pd.to_datetime(recent["signal_date"]).dt.date
+                recent["risk_pct"] = (recent["risk_pct"] * 100).round(2).astype(str) + "%"
+                st.dataframe(recent.round(3), use_container_width=True, hide_index=True)
+                st.caption(
+                    "Planned orders for the next session(s): entry stop, 1R stop and the fixed target. "
+                    "p_win_ning / ev_ning come from the frozen model, which was trained on Ning's streak-extreme target, "
+                    "so they are win odds for that rule, not for the fixed target, and the test showed the ranking did not add profit. "
+                    "Not trading advice."
+                )
 
 df, loaded_name = load_first_parquet()
 if df is None:
@@ -364,9 +524,12 @@ else:
         if filtered.empty:
             st.info("No saved trades match those filters.")
         else:
-            m1, m2, m3, m4 = st.columns(4)
+            m1, m2, m2b, m3, m4 = st.columns(5)
             m1.metric("Trades shown", f"{len(filtered):,}")
             m2.metric("Average R", f"{filtered[r_col].mean():.3f}R")
+            if {"fill_price", "planned_entry", "stop"} <= set(filtered.columns):
+                cost_r = 0.001 * filtered["fill_price"] / (filtered["planned_entry"] - filtered["stop"]).abs()
+                m2b.metric("Avg R after costs", f"{(filtered[r_col] - cost_r).mean():.3f}R")
             m3.metric("Win rate", f"{filtered['win'].mean() * 100:.1f}%")
             m4.metric("Total R", f"{filtered[r_col].sum():.1f}R")
 
