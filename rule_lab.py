@@ -3,7 +3,7 @@ rule_lab.py — re-test the 20-gap-bar rules on FRESH Yahoo prices (Group B2)
 
 Compares two exit rules on exactly the same signals and the same entry rule:
 
-  ning   : stop 1 tick beyond the signal bar (= 1R), target = streak extreme   (frozen project rule)
+  model1 : stop 1 tick beyond the signal bar (= 1R), target = streak extreme   (frozen project rule)
   fixed  : stop 1 tick beyond the signal bar (= 1R), target = entry + k x risk  (e.g. k = 3.4)
 
 Everything else is the frozen project setup: >= 20 gap bars, first EMA20 touch, buy/sell stop
@@ -30,9 +30,10 @@ UNIVERSE_CSV = APP_DIR / "data" / "processed" / "universe.csv"
 
 TICK = 0.01
 COST = 0.001              # round trip, as a fraction of price
-DOWNLOAD_START = "2020-06-01"
-ANALYSIS_START = "2021-01-01"
-SPLITS = [                # (name, first signal date, last signal date) — same as the project
+DOWNLOAD_START = "2009-06-01"   # extra history: 2010-2020 is a hold-out the project never used
+ANALYSIS_START = "2010-01-01"
+SPLITS = [                # (name, first signal date, last signal date) — project splits + extra history
+    ("Pre-2021 (new hold-out)", "2010-01-01", "2020-12-31"),
     ("Train", "2021-01-01", "2024-06-30"),
     ("Validation", "2024-07-01", "2025-06-30"),
     ("Test", "2025-07-01", "2026-11-30"),
@@ -116,7 +117,8 @@ def add_indicators(df: pd.DataFrame, warmup: int = 60) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
-def find_signals(ind: pd.DataFrame, min_streak: int = 20, min_price: float = 5.0) -> pd.DataFrame:
+def find_signals(ind: pd.DataFrame, min_streak: int = 20, min_price: float = 5.0,
+                 analysis_start: str = ANALYSIS_START) -> pd.DataFrame:
     df = ind.sort_values(["ticker", "date"]).copy()
     above = (df["low"] > df["ema20"]) & ~df["is_warmup"]
     below = (df["high"] < df["ema20"]) & ~df["is_warmup"]
@@ -127,7 +129,7 @@ def find_signals(ind: pd.DataFrame, min_streak: int = 20, min_price: float = 5.0
     prev_above = streak_above.groupby(df["ticker"]).shift()
     prev_below = streak_below.groupby(df["ticker"]).shift()
     touch = (df["low"] <= df["ema20"]) & (df["ema20"] <= df["high"])
-    accepted = (df["date"] >= ANALYSIS_START) & (df["close"] >= min_price)
+    accepted = (df["date"] >= analysis_start) & (df["close"] >= min_price)
     cols = ["ticker", "date", "open", "high", "low", "close", "ema20", "atr14"]
 
     out = []
@@ -150,7 +152,7 @@ def find_signals(ind: pd.DataFrame, min_streak: int = 20, min_price: float = 5.0
 def simulate(signals: pd.DataFrame, ind: pd.DataFrame, target_r: float | None = None,
              entry_window: int = 3, max_hold: int = 15) -> pd.DataFrame:
     """
-    target_r=None -> Ning's target (streak extreme). target_r=k -> entry + k * risk.
+    target_r=None -> the Group 2 Model 1 target (streak extreme). target_r=k -> entry + k * risk.
     Same bar-by-bar checks as experiments.simulate_trades_v; numpy arrays for speed.
     """
     ind = ind.sort_values(["ticker", "date"])
@@ -288,8 +290,8 @@ def summarize(trades: pd.DataFrame) -> pd.DataFrame:
 
 
 def compare_rules(signals, ind, target_r: float = 3.4, **kw) -> tuple[pd.DataFrame, dict]:
-    """Side-by-side table for Ning's rule vs the fixed-R target."""
-    runs = {"Ning: target = streak extreme": simulate(signals, ind, None, **kw),
+    """Side-by-side table for the Group 2 Model 1 rule vs the fixed-R target."""
+    runs = {"Group 2 Model 1 rule: target = streak extreme": simulate(signals, ind, None, **kw),
             f"Fixed: 1R stop, {target_r:g}R target": simulate(signals, ind, target_r, **kw)}
     tables = []
     for name, tr in runs.items():
@@ -308,7 +310,8 @@ def target_sweep(signals, ind, targets=(1.0, 1.5, 2.0, 2.5, 3.0, 3.4, 4.0, 5.0),
         if period in s.index:
             r = s.loc[period]
             rows.append({"Target (R)": k, "Trades": int(r["Trades"]), "Win rate": r["Win rate"],
-                         "Break-even win rate": 1 / (1 + k),
+                         "Break-even win rate": r["Break-even win rate"],
+                         "Target hit": r["Target hit"],
                          "Avg R (after costs)": r["Avg R (after costs)"]})
     return pd.DataFrame(rows)
 
@@ -334,7 +337,7 @@ def latest_signals(signals: pd.DataFrame, ind: pd.DataFrame, target_r: float = 3
 def score_with_frozen_model(signals: pd.DataFrame, ind: pd.DataFrame, spy: pd.DataFrame,
                             vix: pd.DataFrame, universe: pd.DataFrame) -> pd.DataFrame | None:
     """Score signals with the frozen classifier (model_a.joblib) if features.py and the model
-    are available. p was trained on Ning's target, so it is a win probability for THAT rule."""
+    are available. p was trained on the Group 2 Model 1 target, so it is a win probability for THAT rule."""
     try:
         import joblib
         from features import (CATEGORICAL_COLS, FEATURE_COLS, add_market_features,
@@ -345,16 +348,16 @@ def score_with_frozen_model(signals: pd.DataFrame, ind: pd.DataFrame, spy: pd.Da
     feats = compute_signal_features(signals, ind)
     feats = add_market_features(feats, build_market_features(spy, vix))
     feats = feats.merge(universe[["ticker", "sector"]], on="ticker", how="left")
-    feats["p_win_ning"] = model.predict_proba(feats[FEATURE_COLS + CATEGORICAL_COLS])[:, 1]
-    feats["ev_ning"] = feats["p_win_ning"] * feats["planned_rr"] - (1 - feats["p_win_ning"])
-    return feats[["ticker", "signal_date", "direction", "p_win_ning", "ev_ning"]]
+    feats["p_win_model1"] = model.predict_proba(feats[FEATURE_COLS + CATEGORICAL_COLS])[:, 1]
+    feats["ev_model1"] = feats["p_win_model1"] * feats["planned_rr"] - (1 - feats["p_win_model1"])
+    return feats[["ticker", "signal_date", "direction", "p_win_model1", "ev_model1"]]
 
 
-def build_dataset(n_tickers: int | None = None, progress=None):
+def build_dataset(n_tickers: int | None = None, progress=None, start: str = DOWNLOAD_START):
     """Download fresh prices and return (ind, signals, spy, vix, universe)."""
     universe = load_universe()
     tickers = universe["ticker"].tolist()[:n_tickers] if n_tickers else universe["ticker"].tolist()
-    prices = download_prices(tickers + ["SPY", "^VIX"], progress=progress)
+    prices = download_prices(tickers + ["SPY", "^VIX"], start=start, progress=progress)
     spy = prices[prices["ticker"] == "SPY"]
     vix = prices[prices["ticker"] == "^VIX"]
     stocks = prices[~prices["ticker"].isin(["SPY", "^VIX"])]

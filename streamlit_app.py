@@ -306,7 +306,7 @@ st.markdown(
 )
 
 # =====================================================================
-# Rule lab: Ning's target vs a fixed 1R stop / kR target, on fresh Yahoo prices
+# Rule lab: the Group 2 Model 1 target vs a fixed 1R stop / kR target, on fresh Yahoo prices
 # =====================================================================
 
 
@@ -320,7 +320,7 @@ def fmt_rule_table(t):
     return t
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner=False)
+@st.cache_resource(ttl=6 * 3600, show_spinner=False)
 def rule_lab_data(n_tickers):
     import rule_lab as rl
 
@@ -330,7 +330,7 @@ def rule_lab_data(n_tickers):
 st.subheader("Rule lab: fixed 1R stop vs fixed R target, on fresh Yahoo prices")
 st.markdown(
     """
-    <div class="insight"><strong>The idea being tested:</strong> Ning's stop is already 1R (one tick beyond the signal bar).
+    <div class="insight"><strong>The idea being tested:</strong> The Group 2 Model 1 stop is already 1R (one tick beyond the signal bar).
     What differs is the target. The frozen rule exits at the streak extreme, which is a different distance on every trade
     (median about 1.5R). The alternative fixes it at a set multiple of risk, e.g. <strong>3.4R</strong>.
     With a 1R loss and a 3.4R win, the strategy breaks even at a win rate of 1 / (1 + 3.4) ≈ <strong>22.7%</strong> before costs.
@@ -401,8 +401,8 @@ else:
                 better_train = "better" if tr_b > tr_a else "worse"
                 st.markdown(
                     f"""<div class="takeaway"><strong>Read-out:</strong> on the training period the {target_r:g}R target was
-                    {better_train} than Ning's rule ({tr_b:+.3f}R vs {tr_a:+.3f}R per trade). On the test period it made
-                    <strong>{b:+.3f}R</strong> per trade after costs, vs <strong>{a:+.3f}R</strong> for Ning's rule
+                    {better_train} than the Group 2 Model 1 rule ({tr_b:+.3f}R vs {tr_a:+.3f}R per trade). On the test period it made
+                    <strong>{b:+.3f}R</strong> per trade after costs, vs <strong>{a:+.3f}R</strong> for the Group 2 Model 1 rule
                     ({b - a:+.3f}R difference). {"Both are still negative, so neither rule is worth trading on this evidence." if max(a, b) <= 0 else "Treat a positive test result as a hypothesis to confirm on the fresh period, not a green light."}</div>""",
                     unsafe_allow_html=True,
                 )
@@ -436,11 +436,13 @@ else:
                 show = sweep.copy()
                 show["Win rate"] = (show["Win rate"] * 100).round(1).astype(str) + "%"
                 show["Break-even win rate"] = (show["Break-even win rate"] * 100).round(1).astype(str) + "%"
+                show["Target hit"] = (show["Target hit"] * 100).round(1).astype(str) + "%"
                 show["Avg R (after costs)"] = show["Avg R (after costs)"].map(lambda v: f"{v:+.3f}R")
                 st.markdown(show.to_html(index=False, classes="white-table"), unsafe_allow_html=True)
                 st.caption(
                     "The market sets the win rate, not the trader: the further the target, the fewer trades reach it. "
-                    "A target only pays when the green line stays above the dashed break-even line (before costs)."
+                    "Break-even is the actual one after costs: many 'wins' are small time exits on day 15, not full-target wins, "
+                    "so it sits well above the textbook 1 / (1 + target). A target only pays when the green line stays above the dashed line."
                 )
 
             st.markdown("**Newest signals on fresh prices (paper only)**")
@@ -458,10 +460,178 @@ else:
                 st.dataframe(recent.round(3), use_container_width=True, hide_index=True)
                 st.caption(
                     "Planned orders for the next session(s): entry stop, 1R stop and the fixed target. "
-                    "p_win_ning / ev_ning come from the frozen model, which was trained on Ning's streak-extreme target, "
+                    "p_win_model1 / ev_model1 come from the frozen model, which was trained on the Group 2 Model 1 streak-extreme target, "
                     "so they are win odds for that rule, not for the fixed target, and the test showed the ranking did not add profit. "
                     "Not trading advice."
                 )
+
+
+# =====================================================================
+# Model lab: rule filters, more indicators and Group 2 Model 2
+# =====================================================================
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def model_lab_run(n_tickers, long_only, min_risk_atr, spy_trend, target_r, select_features):
+    import model_lab as ml
+
+    ind, signals, spy, vix, universe = rule_lab_data(n_tickers)
+    res = ml.run_all(ind, signals, spy, vix, universe, long_only, min_risk_atr, spy_trend,
+                     target_r, select_features)
+    filters = ml.filter_effect(signals, ind, spy, vix, target_r)
+    table = ml.results_table(res["scored"])
+    lifts = {}
+    for col in ["ev_model2", "pred_r_model2r", "ev_model1"]:
+        for pname, _, _ in ml.PERIOD_GROUPS[:3]:
+            lifts[(col, pname)] = ml.lift_ci(res["scored"], col, pname)
+    return {"filters": filters, "table": table, "lifts": lifts, "features": ml.feature_counts(res["log"]),
+            "newest": res["newest"], "n_signals": res["n_signals"], "n_filtered": res["n_filtered"],
+            "n_trades": len(res["data"]), "n_windows": len(res["log"]),
+            "last_date": ind["date"].max()}
+
+
+def pct(v):
+    return f"{v * 100:.1f}%" if pd.notna(v) else "—"
+
+
+def rfmt(v):
+    return f"{v:+.3f}R" if pd.notna(v) else "—"
+
+
+st.subheader("Model lab: rule filters, more indicators and Group 2 Model 2")
+st.markdown(
+    """
+    <div class="insight"><strong>Why Group 2 Model 1 did not turn AUC into profit:</strong> it was trained to predict
+    "net return &gt; 0", so a +0.1R time exit counted the same as a full-target win, and its probabilities were not calibrated
+    before they went into the EV formula. <strong>Group 2 Model 2</strong> predicts the three outcomes separately (target, stop,
+    time exit), calibrates the probabilities, and values each outcome by what it really paid in the training window.
+    It also gets 16 new indicators (RSI, ADX, MACD, Bollinger %B, strength vs SPY and vs its sector, 52-week room, volatility rank…)
+    and is retrained every 6 months on trades that had already closed, starting in 2013. Prices go back to 2010, so
+    <strong>2013–2020 is a hold-out the project never touched</strong>.</div>
+    """,
+    unsafe_allow_html=True,
+)
+if not ((APP_DIR / "model_lab.py").exists() and lab_ok):
+    st.info("Model lab needs model_lab.py, rule_lab.py and data/processed/universe.csv beside this app.")
+else:
+    f1, f2, f3 = st.columns(3)
+    ml_long = f1.checkbox("Long only", value=True)
+    ml_spy = f2.checkbox("Trade with the SPY trend (EMA50)", value=True)
+    ml_sel = f3.checkbox("Feature selection (top 12 per window)", value=True)
+    g1, g2, g3 = st.columns([1.2, 1.2, 1])
+    ml_risk = g1.slider("Minimum stop distance (× ATR)", 0.0, 1.5, 0.5, 0.1)
+    ml_target_choice = g2.selectbox("Target", ["Streak extreme (Model 1 rule)", f"Fixed {target_r:g}R (from the slider above)"])
+    ml_target = None if ml_target_choice.startswith("Streak") else float(target_r)
+    if g3.button("Run Model lab", use_container_width=True):
+        st.session_state.setdefault("lab_n", n_map[universe_size])
+        st.session_state["model_lab"] = True
+    st.caption("Defaults (long only, stop ≥ 0.5 ATR, SPY trend, streak-extreme target, feature selection) were fixed before "
+               "any result was seen. Changing them after looking at the hold-out turns it into another training set.")
+
+    if st.session_state.get("model_lab"):
+        try:
+            with st.spinner("Downloading prices (2009–today), building indicators and retraining the models window by window… "
+                            "this can take 2–4 minutes the first time."):
+                out = model_lab_run(st.session_state["lab_n"], ml_long, ml_risk, ml_spy, ml_target, ml_sel)
+        except Exception as exc:
+            st.error(f"Model lab failed: {exc}")
+        else:
+            st.caption(f"Prices up to **{out['last_date']:%d %b %Y}** · {out['n_signals']:,} signals since 2010 · "
+                       f"{out['n_filtered']:,} pass the filters · {out['n_trades']:,} filled trades · "
+                       f"{out['n_windows']} walk-forward windows.")
+
+            st.markdown("**1. What the rule filters do on their own (no model, average R after costs)**")
+            fe = out["filters"].pivot(index="Filters", columns="Period", values="Avg R (after costs)")
+            fe = fe.reindex(["No filters", "+ long only", "+ stop ≥ 0.5 ATR", "+ SPY above EMA50"])
+            fe = fe[[p for p, _, _ in __import__("model_lab").PERIOD_GROUPS if p in fe.columns]]
+            nt = out["filters"].pivot(index="Filters", columns="Period", values="Trades").reindex(fe.index)[fe.columns]
+            shown = fe.copy().astype(object)
+            for c in fe.columns:
+                shown[c] = [f"{rfmt(v)} ({int(n):,})" if pd.notna(n) else "—" for v, n in zip(fe[c], nt[c])]
+            st.markdown(shown.reset_index().to_html(index=False, classes="white-table"), unsafe_allow_html=True)
+            st.caption("Each row adds one filter to the row above. Trade counts in brackets. The stop filter uses 0.5 ATR here "
+                       "whatever the slider says, so the rows are comparable.")
+
+            st.markdown("**2. Models, scored walk-forward (each trade scored by a model trained only on earlier, closed trades)**")
+            tbl = out["table"].copy()
+            tbl["Share taken"] = tbl["Share taken"].map(pct)
+            tbl["Win rate"] = tbl["Win rate"].map(pct)
+            tbl["Avg R (after costs)"] = tbl["Avg R (after costs)"].map(rfmt)
+            tbl["Total R (after costs)"] = tbl["Total R (after costs)"].map(lambda v: f"{v:+.1f}R")
+            st.markdown(tbl.to_html(index=False, classes="white-table"), unsafe_allow_html=True)
+
+            chart_m = out["table"][["Period", "Strategy", "Avg R (after costs)"]].dropna()
+            chart_m = chart_m[~chart_m["Period"].str.startswith("Fresh")]
+            mbars = (
+                alt.Chart(chart_m)
+                .mark_bar()
+                .encode(
+                    x=alt.X("Period:N", sort=[p for p, _, _ in __import__("model_lab").PERIOD_GROUPS], title=None,
+                            axis=alt.Axis(labelAngle=0, labelLimit=220)),
+                    xOffset="Strategy:N",
+                    y=alt.Y("Avg R (after costs):Q", title="Average R per trade, after costs"),
+                    color=alt.Color("Strategy:N", scale=alt.Scale(range=["#94a3b8", "#60a5fa", "#22c55e", "#f59e0b"]),
+                                    legend=alt.Legend(orient="top", title=None, labelColor="#e5e7eb", labelLimit=320, columns=2)),
+                    tooltip=["Period", "Strategy", alt.Tooltip("Avg R (after costs):Q", format="+.3f")],
+                )
+                .properties(height=320)
+            )
+            st.altair_chart(
+                (mbars + alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="#e5e7eb").encode(y="y:Q"))
+                .configure(background="transparent")
+                .configure_axis(labelColor="#cbd5e1", titleColor="#e5e7eb", gridColor="#334155",
+                                domainColor="#475569", tickColor="#475569")
+                .configure_view(stroke="transparent"),
+                use_container_width=True,
+            )
+
+            st.markdown("**3. Does the model add anything? Lift vs taking every filtered signal, 95% CI (bootstrap by date)**")
+            names = {"ev_model2": "Model 2", "pred_r_model2r": "Model 2-R", "ev_model1": "Model 1 method"}
+            lift_rows = []
+            for (col, pname), r in out["lifts"].items():
+                lift_rows.append({"Model": names[col], "Period": pname, "Lift": rfmt(r["lift"]),
+                                  "95% CI": f"[{r['lo']:+.3f}, {r['hi']:+.3f}]" if pd.notna(r["lo"]) else "—",
+                                  "Clearly positive?": "yes" if pd.notna(r["lo"]) and r["lo"] > 0 else "no"})
+            st.markdown(pd.DataFrame(lift_rows).to_html(index=False, classes="white-table"), unsafe_allow_html=True)
+
+            hold = __import__("model_lab").PERIOD_GROUPS[0][0]
+            r2 = out["lifts"][("ev_model2", hold)]
+            base = out["table"][(out["table"]["Period"] == hold) & (out["table"]["Strategy"].str.startswith("All"))]
+            base_r = base["Avg R (after costs)"].iloc[0] if len(base) else np.nan
+            m2 = out["table"][(out["table"]["Period"] == hold) & (out["table"]["Strategy"].str.startswith("Model 2 ("))]
+            m2_r = m2["Avg R (after costs)"].iloc[0] if len(m2) else np.nan
+            if pd.notna(r2["lift"]):
+                verdict = ("The lift is clearly above zero on the hold-out, which is the first real evidence the filter helps. "
+                           "Confirm it on the Fresh period before trusting it."
+                           if r2["lo"] > 0 else
+                           "The confidence interval includes zero, so the hold-out does not show that Model 2 adds profit.")
+                st.markdown(
+                    f"""<div class="takeaway"><strong>Read-out (2013–2020 hold-out):</strong> with the filters, taking every signal made
+                    <strong>{rfmt(base_r)}</strong> per trade after costs; Model 2 made <strong>{rfmt(m2_r)}</strong>
+                    (lift {rfmt(r2['lift'])}, 95% CI [{r2['lo']:+.3f}, {r2['hi']:+.3f}]). {verdict}
+                    The universe is today's S&amp;P 500 members, so earlier years carry more survivorship bias.</div>""",
+                    unsafe_allow_html=True,
+                )
+
+            with st.expander("Which indicators separate winners from losers? (how often each was picked across windows)"):
+                fc = out["features"].head(20).copy()
+                fc["Share"] = fc["Share"].map(pct)
+                fc["New indicator"] = fc["New indicator"].map({True: "new", False: ""})
+                st.markdown(fc.to_html(index=False, classes="white-table"), unsafe_allow_html=True)
+                st.caption("Picked by permutation importance on the latest quarter of each training window (log loss on the "
+                           "three outcomes). A feature picked in most windows is a stable signal; one picked rarely is probably noise. "
+                           "Earnings dates are not included: Yahoo serves them one ticker at a time, which is too slow for this demo.")
+
+            st.markdown("**Newest signals scored by Model 2 (paper only)**")
+            nw = out["newest"]
+            if nw is None or nw.empty:
+                st.info("No signals passing the filters in the last 5 trading sessions.")
+            else:
+                nw = nw.copy()
+                nw["signal_date"] = pd.to_datetime(nw["signal_date"]).dt.date
+                st.dataframe(nw.round(3), use_container_width=True, hide_index=True)
+                st.caption("Model 2 fitted on every closed trade so far. EV is in R after costs for the chosen target. "
+                           "A paper demo of how the model would be used, not trading advice.")
 
 df, loaded_name = load_first_parquet()
 if df is None:
